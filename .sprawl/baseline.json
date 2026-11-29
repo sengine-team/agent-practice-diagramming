@@ -19,7 +19,17 @@
     "fork-or-upstream": {},
     "functions": {},
     "module-capability": {},
-    "module-cluster": {},
+    "module-cluster": {
+      "pilots::clusters": {
+        "value": 0
+      },
+      "scratch::clusters": {
+        "value": 0
+      },
+      "skills::clusters": {
+        "value": 0
+      }
+    },
     "module-consumer": {},
     "module-prefixes": {},
     "module-surface": {},

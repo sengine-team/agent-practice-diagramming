@@ -50,16 +50,18 @@ setup() {
 	export BUILD_SCRATCH_ROOT="$BATS_TEST_TMPDIR/scratch root"
 	mkdir "$BUILD_SCRATCH_ROOT"
 	mkdir "$BUILD_SCRATCH_ROOT/diagramming.keep"
-	for number in 1 2; do
-		scripts/with-build-scratch printenv TMPDIR >"$BATS_TEST_TMPDIR/run-$number"
-	done
-	first=$(cat "$BATS_TEST_TMPDIR/run-1")
-	second=$(cat "$BATS_TEST_TMPDIR/run-2")
-	[[ $first == "$BUILD_SCRATCH_ROOT"/diagramming.* && $first != "$second" ]]
-	[[ -f $first/.nobackup ]]
-	flock "$first" just clean
-	[[ -d $first && ! -e $second ]]
+	scripts/with-build-scratch printenv TMPDIR >"$BATS_TEST_TMPDIR/finished"
+	scripts/with-build-scratch bash -se <<'OUTER'
+export outer_run=$TMPDIR
+scripts/with-build-scratch bash -se <<'INNER'
+[[ $TMPDIR != "$outer_run" && $TMPDIR == "$BUILD_SCRATCH_ROOT"/diagramming.* ]]
+just clean
+[[ -f $outer_run/.nobackup && -f $TMPDIR/.nobackup ]]
+[[ ! -e $(cat "$BATS_TEST_TMPDIR/finished") ]]
+INNER
+OUTER
 	just clean
 	just clean
-	[[ ! -e $first && -d $BUILD_SCRATCH_ROOT/diagramming.keep ]]
+	runs=("$BUILD_SCRATCH_ROOT"/diagramming.*)
+	[[ ${runs[*]} == "$BUILD_SCRATCH_ROOT/diagramming.keep" ]]
 }

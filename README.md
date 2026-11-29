@@ -8,9 +8,9 @@ last_verified: 2026-11-29
 
 Give an agent a document and a reader’s question. The `illustrate-doc` skill checks the answer against its sources, draws it, and embeds the rendered diagram beside the passage with a text alternative.
 
-> Use illustrate-doc on docs/manual.md. When does Antigravity deliver the pytest reminder to the model?
+> Use illustrate-doc on examples/opinionated-builds/manual.md. When does Antigravity deliver the pytest reminder to the model?
 
-The agent chooses a C4 view, sequence, decision flow or state diagram to suit the question. It checks the image at reading size and links the editable source. For a repository-wide survey, ask for `scan-diagrams`. It returns candidate passages and reader questions.
+The agent chooses a C4 architecture view, sequence, decision flow or state diagram to suit the question. It checks the image at reading size and links the editable source. For a repository-wide survey, ask for `scan-diagrams`. It returns candidate passages and reader questions.
 
 ## Install for your agent
 
