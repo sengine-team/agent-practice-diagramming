@@ -1,5 +1,5 @@
 # diagramming task runner. `just` lists the recipes; `just ci` is the full gate.
-set shell := ["bash", "-euo", "pipefail", "-c"]
+set shell := ["sh", "-eu", "-c"]
 set dotenv-filename := ".env.just"
 set positional-arguments
 
@@ -9,8 +9,8 @@ default:
 
 # Install this checkout for one native host.
 install agent:
-    #!/usr/bin/env bash
-    set -euo pipefail
+    #!/bin/sh
+    set -eu
     case "$1" in
         claude) claude plugin install diagramming --marketplace "$PWD" ;;
         codex)
@@ -22,14 +22,27 @@ install agent:
         *) echo 'Choose claude, codex, grok or agy.' >&2; exit 2 ;;
     esac
 
-# Render diagrams and exercise package and scratch behavior with Bats.
-test *ARGS="tests":
-    @scripts/with-build-scratch "${BATS:-bats}" "$@"
+# Reuse a working PlantUML or install the verified jar for this user.
+setup-plantuml *ARGS:
+    @plugin/skills/explain-with-plantuml/scripts/setup-plantuml "$@"
 
-# Check shell formatting and static diagnostics.
+# Run the shell tests. Pass ShellSpec options or test paths to select cases.
+test *ARGS:
+    #!/bin/sh
+    set -eu
+    if [ "${1-}" = --filter ]; then
+        [ "$#" -ge 2 ] || { echo 'Expected a test name after --filter.' >&2; exit 2; }
+        pattern=$2
+        shift 2
+        set -- --example "*$pattern*" "$@"
+    fi
+    exec scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --shell "${TEST_SHELL:-sh}" "$@"
+
+# Check POSIX shell syntax, formatting and static diagnostics.
 lint:
-    shfmt -d scripts tests/*.bats
-    shellcheck -s bash scripts/* tests/*.bats
+    shfmt -ln posix -d scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/setup-plantuml tests/*.sh
+    shellcheck -s sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/setup-plantuml tests/*.sh
+    perl -c scripts/lib/scratch-lock.pl
 
 # Check the documentation graph.
 docs:

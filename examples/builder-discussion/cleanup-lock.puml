@@ -1,8 +1,8 @@
 @startuml
-' Diagramming scripts/with-build-scratch: flock encloses marker creation and command.
-' scripts/clean-build-scratch: nonblocking lock status 75 skips a busy run.
+' Diagramming scripts/with-build-scratch and scripts/lib/scratch-lock.pl lock before marking and running.
+' scripts/clean-build-scratch: a busy directory fails the nonblocking lock and is skipped.
 ' Removal also checks owner, marker and locked directory identity.
-' tests/diagramming.bats: "scratch cleanup preserves locked runs and unrelated files".
+' tests/check-scratch.sh exercises nested active runs and a completed run.
 skinparam backgroundColor #FAFAF8
 skinparam defaultFontSize 15
 skinparam shadowing false

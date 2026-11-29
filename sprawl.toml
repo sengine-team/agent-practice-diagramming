@@ -1,7 +1,7 @@
 [growth]
 mode = "observe"
 dup_min_lines = 8
-source = ["plugin/skills/**/*.md", "scripts/*", "examples/**/*.puml"]
+source = ["plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = ["examples/**/*.svg"]
 vendor = []
@@ -14,8 +14,15 @@ max_unpushed_commits = 30
 [[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 71
-reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."
+budget_lines = 116
+reason = "Owner approved 101 lines for the POSIX suite and renderer checks, plus 15 lines for fixes."
+
+[[module]]
+name = "renderer-setup"
+paths = ["plugin/skills/explain-with-plantuml/scripts/**"]
+budget_lines = 120
+reason = "Download, verify and exercise the user-local PlantUML release."
+owns = "Verify the active renderer and install a working PlantUML command when needed."
 
 [[module]]
 name = "skills"

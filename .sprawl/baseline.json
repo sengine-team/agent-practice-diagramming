@@ -23,6 +23,9 @@
       "pilots::clusters": {
         "value": 0
       },
+      "renderer-setup::clusters": {
+        "value": 0
+      },
       "scratch::clusters": {
         "value": 0
       },

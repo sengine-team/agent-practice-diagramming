@@ -50,7 +50,7 @@ For a repository-wide survey, ask for `scan-diagrams`. It returns candidate pass
 
 Run the command for your host from the root of this checkout. You need Just and the host CLI. The plugin contains three skills.
 
-Rendering uses the project’s renderer or a local PlantUML installation with Graphviz.
+Set up a local renderer before asking the agent to draw its first diagram.
 
 | Host | Command |
 | --- | --- |
@@ -62,6 +62,34 @@ Rendering uses the project’s renderer or a local PlantUML installation with Gr
 Claude and Codex use this checkout’s local marketplace. Grok and Antigravity install the payload directory directly. The Grok recipe grants trust to the local plugin.
 
 Start a fresh session, ask your question, and name a skill if you want a specific workflow.
+
+## Set up PlantUML
+
+Set up PlantUML from the checkout with `just setup-plantuml`.
+
+Without Just, run `plugin/skills/explain-with-plantuml/scripts/setup-plantuml` directly. The installed explanation skill also carries this script.
+
+Setup checks Graphviz and renders a C4 system diagram to SVG. The diagram shows a system's architecture. A working PlantUML on PATH needs no download.
+
+| Platform | Prerequisites |
+| --- | --- |
+| macOS with Homebrew | Run `brew install plantuml`. Homebrew includes Java and Graphviz. Then run the setup check. |
+| Ubuntu or Debian, including WSL 2 | Install `default-jre-headless`, `graphviz`, `fonts-dejavu-core`, `curl` and `ca-certificates` with apt. Run setup inside the Linux distribution. |
+| Other Linux distributions | Use the distribution's packages for Java 17 or newer, Graphviz, fonts, curl and a SHA-256 utility. |
+
+When PlantUML is missing or fails the render, setup downloads the official 1.2026.9 JAR and checks its SHA-256 before running it.
+
+Setup installs the launcher in `$HOME/.local/bin`. Put that directory first on the agent's PATH, for example with `export PATH="$HOME/.local/bin:$PATH"` before starting the agent.
+
+Set `PLANTUML_PREFIX` to an absolute directory to use a different prefix. Setup preserves existing launchers at the destination.
+
+Run the script with `--check` to test the renderer already on PATH. For a picture you can open, run the following from the project root. The SVG appears beside the source.
+
+```sh
+plantuml -tsvg examples/agent-conversation/photo-choice.puml
+```
+
+[PlantUML installation guide](https://plantuml.com/starting) · [Official JAR release](https://github.com/plantuml/plantuml/releases/tag/v1.2026.9) · [Homebrew package](https://formulae.brew.sh/formula/plantuml)
 
 ## Use another agent
 
@@ -80,12 +108,22 @@ The pilots use excerpts from Opinionated Builds revision `1b58b74fc827aba0a6e7d8
 
 ## Run the repository checks
 
-Run `just test` to render the conversation diagrams, document pilots and four notation examples. It also checks the installation manifests and exercises scratch cleanup. Use `just test --filter 'scratch cleanup' tests` for one case.
+Run `just test` to render the conversation diagrams, document pilots and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
 
-The tests use Bats, Bash, Just, PlantUML, Graphviz, jq, xmllint and rsvg-convert. The full gate also needs shfmt, ShellCheck, DocGraph and Sprawl. Run the full gate with `just ci` or `just check`.
+Use `just test --filter 'scratch cleanup' tests` for one case.
 
-On Linux, set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
+The recipes and tests use POSIX `sh`.
 
-`just clean` removes this project’s marked, completed runs on that disk. With no scratch setting, tests use the ordinary temporary directory and cleanup has nothing to remove. Configured scratch uses util-linux flock and GNU coreutils.
+Install ShellSpec, Just, PlantUML, Graphviz, Perl 5, jq, xmllint and rsvg-convert to run the suite. The full gate also needs shfmt, ShellCheck, DocGraph and Sprawl.
+
+Run the full gate with `just ci` or `just check`.
+
+Set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
+
+`just clean` removes this project’s marked, completed runs on that disk.
+
+With no scratch setting, tests use the ordinary temporary directory and cleanup has nothing to remove.
+
+Scratch uses Perl’s kernel file lock and the BSD/GNU `find -xdev -depth -delete` operation to keep cleanup on the run’s filesystem.
 
 See the [agent instructions](AGENTS.md), [writing style](docs/process/writing-style.md) and [issue guide](docs/issues/README.md) for repository conventions.

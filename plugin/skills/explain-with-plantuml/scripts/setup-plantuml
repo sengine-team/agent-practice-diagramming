@@ -1,0 +1,108 @@
+#!/bin/sh
+set -eu
+
+case $#:${1-} in
+0: | 1:--check) ;;
+*)
+	echo 'usage: setup-plantuml [--check]' >&2
+	exit 2
+	;;
+esac
+
+version=1.2026.9
+sha256=aa4a1d06f8911c4b842beff4828dd955be431692b631a312d04c0e9fab9581de
+prefix=${PLANTUML_PREFIX:-"$HOME/.local"}
+case $prefix in
+/*) ;;
+*)
+	echo 'PLANTUML_PREFIX must be an absolute directory.' >&2
+	exit 2
+	;;
+esac
+bin=$prefix/bin
+jar=$prefix/share/diagramming/plantuml-$version.jar
+command -v dot >/dev/null || {
+	echo 'Install Graphviz and put dot on PATH. See the README setup section.' >&2
+	exit 1
+}
+work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-setup.XXXXXXXX")
+jar_tmp=''
+launcher_tmp=''
+cleanup() {
+	rm -rf "$work"
+	if [ -n "$jar_tmp" ]; then rm -f "$jar_tmp"; fi
+	if [ -n "$launcher_tmp" ]; then rm -f "$launcher_tmp"; fi
+}
+trap cleanup 0
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+cat >"$work/probe.puml" <<'PUML'
+@startuml
+!include <C4/C4_Context>
+Person(builder, "Builder")
+System(renderer, "Renderer")
+Rel(builder, renderer, "Renders")
+@enduml
+PUML
+probe() {
+	rm -f "$work/probe.svg" || return 1
+	"$@" -failfast2 -tsvg "$work/probe.puml" &&
+		grep -q '<svg' "$work/probe.svg" && grep -q '>Renders<' "$work/probe.svg"
+}
+if command -v plantuml >/dev/null && probe plantuml; then
+	printf 'Verified C4 rendering with %s\n' "$(command -v plantuml)"
+	exit 0
+fi
+if [ "${1-}" = --check ]; then
+	echo 'No working plantuml on PATH. Run just setup-plantuml.' >&2
+	exit 1
+fi
+if [ -e "$bin/plantuml" ] || [ -L "$bin/plantuml" ]; then
+	if probe "$bin/plantuml"; then
+		printf 'Verified %s/plantuml. Put %s first on PATH for your agent.\n' "$bin" "$bin"
+		exit 0
+	fi
+	printf 'Existing %s/plantuml failed the render. Choose a different PLANTUML_PREFIX or repair it.\n' "$bin" >&2
+	exit 1
+fi
+java -version >/dev/null 2>&1 || {
+	echo 'Install a Java runtime (17 or newer recommended) and put java on PATH.' >&2
+	exit 1
+}
+verify_jar() {
+	if command -v sha256sum >/dev/null; then
+		hash=$(sha256sum <"$1") || return 1
+	else
+		hash=$(shasum -a 256 <"$1") || return 1
+	fi
+	[ "${hash%% *}" = "$sha256" ] || {
+		echo 'PlantUML jar SHA-256 mismatch.' >&2
+		return 1
+	}
+}
+mkdir -p "$bin" "${jar%/*}"
+if [ ! -f "$jar" ]; then
+	jar_tmp=$(mktemp "${jar%/*}/.plantuml.XXXXXXXX")
+	curl -fL --retry 2 -o "$jar_tmp" "https://github.com/plantuml/plantuml/releases/download/v$version/plantuml-$version.jar"
+	verify_jar "$jar_tmp"
+	ln "$jar_tmp" "$jar" || [ -f "$jar" ]
+fi
+verify_jar "$jar"
+probe java -Djava.awt.headless=true -jar "$jar" || {
+	echo 'The installed jar failed the C4 render.' >&2
+	exit 1
+}
+launcher_tmp=$(mktemp "$bin/.plantuml.XXXXXXXX")
+cat >"$launcher_tmp" <<EOF_LAUNCH
+#!/bin/sh
+set -eu
+exec java -Djava.awt.headless=true -jar "\$(dirname "\$0")/../share/diagramming/plantuml-$version.jar" "\$@"
+EOF_LAUNCH
+chmod 755 "$launcher_tmp"
+ln "$launcher_tmp" "$bin/plantuml" || [ -f "$bin/plantuml" ]
+probe "$bin/plantuml" || {
+	echo 'The PlantUML launcher failed the C4 render.' >&2
+	exit 1
+}
+printf 'Verified %s/plantuml. Put %s first on PATH for your agent.\n' "$bin" "$bin"

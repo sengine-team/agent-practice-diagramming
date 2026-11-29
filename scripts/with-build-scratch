@@ -1,23 +1,11 @@
-#!/usr/bin/env bash
-# Hold the run directory lock while the command and its children use TMPDIR.
-set -euo pipefail
+#!/bin/sh
+set -eu
 
-if [[ ! -v BUILD_SCRATCH_ROOT ]]; then
+if [ "${BUILD_SCRATCH_ROOT+x}" != x ]; then
 	exec "$@"
 fi
-
-if [[ -z $BUILD_SCRATCH_ROOT ]] || ! scratch_root="$(CDPATH='' cd -- "$BUILD_SCRATCH_ROOT" 2>/dev/null && pwd -P)"; then
-	printf 'build scratch: BUILD_SCRATCH_ROOT is not an accessible directory: %s\n' "${BUILD_SCRATCH_ROOT:-<empty>}" >&2
-	exit 1
-fi
-if ! command -v flock >/dev/null 2>&1; then
-	printf 'build scratch: flock is required when BUILD_SCRATCH_ROOT is set\n' >&2
-	exit 1
-fi
-if ! run_dir="$(mktemp -d -- "$scratch_root/diagramming.XXXXXXXX")"; then
-	printf 'build scratch: cannot create a private run directory under %s\n' "$scratch_root" >&2
-	exit 1
-fi
-
-export TMPDIR="$run_dir"
-exec flock --exclusive "$run_dir" sh -ec ": > \"\$1/.build-scratch-run\"; touch \"\$1/.nobackup\"; shift; exec \"\$@\"" sh "$run_dir" "$@"
+: "${BUILD_SCRATCH_ROOT:?set BUILD_SCRATCH_ROOT to a writable directory}"
+root=$(CDPATH='' cd -P -- "$BUILD_SCRATCH_ROOT/." && pwd -P)
+TMPDIR=$(mktemp -d "$root/diagramming.XXXXXXXX")
+export TMPDIR
+exec perl "$(dirname "$0")/lib/scratch-lock.pl" run "$TMPDIR" "$@"
