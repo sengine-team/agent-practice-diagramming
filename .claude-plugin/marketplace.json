@@ -1,0 +1,13 @@
+{
+  "name": "diagramming-local",
+  "owner": {
+    "name": "Diagramming maintainers"
+  },
+  "plugins": [
+    {
+      "name": "diagramming",
+      "source": "./plugin"
+    }
+  ],
+  "description": "Illustrate a document passage from verified sources or scan a repository for diagram opportunities."
+}
