@@ -7,7 +7,7 @@ set positional-arguments
 default:
     @just --list --unsorted
 
-# Install this checkout for one native host.
+# Install this checkout for one agent (claude, codex, grok, or agy).
 install agent:
     #!/bin/sh
     set -eu
@@ -19,7 +19,7 @@ install agent:
             ;;
         grok) grok plugin install "$PWD/plugin" --trust ;;
         agy) agy plugin install "$PWD/plugin" ;;
-        *) echo 'Choose claude, codex, grok or agy.' >&2; exit 2 ;;
+        *) echo 'Usage: just install {claude|codex|grok|agy}' >&2; exit 2 ;;
     esac
 
 # Reuse a working PlantUML or install the verified jar for this user.

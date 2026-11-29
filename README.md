@@ -8,6 +8,8 @@ last_verified: 2026-11-29
 
 Ask your agent to draw what it understood, show how something works, or compare two ways forward. The `explain-with-plantuml` skill turns the answer into a picture you can discuss in chat or keep as standalone documentation. Start with your question. You can ask in everyday language.
 
+[Install Diagramming for your agent](docs/install.md)
+
 ## Work out a request with your agent
 
 **You:** “Group my trip photos by day. Show me what will happen first.”
@@ -48,20 +50,7 @@ For a repository-wide survey, ask for `scan-diagrams`. It returns candidate pass
 
 ## Install for your agent
 
-Run the command for your host from the root of this checkout. You need Just and the host CLI. The plugin contains three skills.
-
-Set up a local renderer before asking the agent to draw its first diagram.
-
-| Host | Command |
-| --- | --- |
-| Claude Code | `just install claude` |
-| Codex | `just install codex` |
-| Grok | `just install grok` |
-| Antigravity | `just install agy` |
-
-Claude and Codex use this checkout’s local marketplace. Grok and Antigravity install the payload directory directly. The Grok recipe grants trust to the local plugin.
-
-Start a fresh session, ask your question, and name a skill if you want a specific workflow.
+Follow the [installation guide](docs/install.md) to install all three skills for Claude Code, Codex, Grok, or Antigravity. It includes the command for each host and a prompt to try in a fresh session.
 
 ## Set up PlantUML
 
@@ -103,7 +92,7 @@ If your agent imports skills, copy the entire directory of the skill you want, i
 
 The pilots use excerpts from Opinionated Builds revision `1b58b74fc827aba0a6e7d8e29b5d25a0056e8914`. Each editable diagram identifies its upstream evidence.
 
-- The [install guide](examples/opinionated-builds/install.md) traces four hosts to two installation routes. Its decision flow follows the upstream install recipe.
+- The [Opinionated Builds install example](examples/opinionated-builds/install.md) traces four hosts to two installation routes. Its decision flow follows the upstream install recipe.
 - The [hook manual](examples/opinionated-builds/manual.md) follows a reminder across two Antigravity events. Its sequence follows the hook registration and the code that saves and delivers the reminder.
 
 ## Run the repository checks
