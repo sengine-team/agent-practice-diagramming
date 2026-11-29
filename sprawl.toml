@@ -22,7 +22,7 @@ name = "skills"
 paths = ["plugin/skills/**"]
 budget_lines = 100
 reason = "Initial measured scope with room for corrections."
-owns = "Choose, verify and embed passage illustrations, or recommend passages from a repository survey."
+owns = "Explain plans and systems visually in conversation, illustrate passages, and survey repositories."
 
 [[module]]
 name = "scratch"
@@ -34,9 +34,9 @@ owns = "Isolate test runs and reclaim finished scratch directories."
 [[module]]
 name = "pilots"
 paths = ["examples/**/*.puml"]
-budget_lines = 60
-reason = "Initial measured scope with room for corrections."
-owns = "Show the evidence and diagram sources for the two guide excerpts."
+budget_lines = 120
+reason = "Two document illustrations and three conversation drawings, including a revised preview."
+owns = "Demonstrate document illustrations, builder discussions, and conversations where a person corrects an agent."
 
 [[module]]
 name = "unassigned"

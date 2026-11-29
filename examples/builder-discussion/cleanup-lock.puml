@@ -1,0 +1,25 @@
+@startuml
+' Diagramming scripts/with-build-scratch: flock encloses marker creation and command.
+' scripts/clean-build-scratch: nonblocking lock status 75 skips a busy run.
+' Removal also checks owner, marker and locked directory identity.
+' tests/diagramming.bats: "scratch cleanup preserves locked runs and unrelated files".
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+hide footbox
+title Can cleanup remove an active test directory?
+participant "Test wrapper" as run
+participant "Run directory" as dir
+participant "just clean" as clean
+run -> dir : Lock, then mark the run
+group While the test runs
+clean -> dir : Try to lock
+dir --> clean : Busy — skip this run
+end
+run -> dir : Release lock when test exits
+group A later cleanup
+clean -> dir : Acquire lock
+clean -> dir : Recheck marker and identity
+clean -> dir : Remove eligible run
+end
+@enduml

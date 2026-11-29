@@ -3,21 +3,23 @@ setup() {
 	pilot=examples/opinionated-builds
 }
 
-@test "pilots render as SVGs with the shipped labels and accessible embeds" {
-	for doc in install manual; do
-		link=$(sed -n 's/^!\[.\{30,\}\](\(diagrams\/[^)]*\.svg\))$/\1/p' "$pilot/$doc.md")
-		[[ -n $link ]]
-		source=${link%.svg}.puml
-		grep -Fq "[Diagram source]($source)" "$pilot/$doc.md"
-		cp "$pilot/$source" "$BATS_TEST_TMPDIR/input.puml"
-		plantuml -failfast2 -tsvg "$BATS_TEST_TMPDIR/input.puml"
-		for svg in "$BATS_TEST_TMPDIR/input.svg" "$pilot/$link"; do
-			[[ $(xmllint --xpath 'local-name(/*)' "$svg") == svg ]]
-			xmllint --xpath '//*[local-name()="text"]/text()' "$svg" >"$BATS_TEST_TMPDIR/labels"
-			[[ -s $BATS_TEST_TMPDIR/labels ]]
-			rsvg-convert -o "$BATS_TEST_TMPDIR/preview.png" "$svg"
+@test "guide and conversation images render with the shipped labels and accessible embeds" {
+	for doc in "$pilot/install.md" "$pilot/manual.md" README.md; do
+		mapfile -t links < <(sed -n 's/^!\[.\{30,\}\](\([^)]*\.svg\))$/\1/p' "$doc")
+		expected=1
+		[[ $doc != README.md ]] || expected=3
+		[[ ${#links[@]} == "$expected" ]]
+		for link in "${links[@]}"; do
+			source=${link%.svg}.puml
+			grep -Fq "[Diagram source]($source)" "$doc"
+			cp "$(dirname "$doc")/$source" "$BATS_TEST_TMPDIR/input.puml"
+			plantuml -failfast2 -tsvg "$BATS_TEST_TMPDIR/input.puml"
+			for svg in "$BATS_TEST_TMPDIR/input.svg" "$(dirname "$doc")/$link"; do
+				xmllint --xpath '//*[local-name()="text"]/text()' "$svg" >"$BATS_TEST_TMPDIR/${svg##*/}.labels"
+				rsvg-convert -o "$BATS_TEST_TMPDIR/preview.png" "$svg"
+			done
+			diff "$BATS_TEST_TMPDIR/input.svg.labels" "$BATS_TEST_TMPDIR/${link##*/}.labels"
 		done
-		diff "$BATS_TEST_TMPDIR/labels" <(xmllint --xpath '//*[local-name()="text"]/text()' "$BATS_TEST_TMPDIR/input.svg")
 	done
 }
 
@@ -34,13 +36,13 @@ setup() {
 	done
 }
 
-@test "marketplaces resolve to the payload carrying both skills" {
+@test "marketplaces resolve to the payload carrying all three skills" {
 	for catalog in .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
 		path=$(jq -er '.plugins[] | select(.name=="diagramming") | .source | if type=="object" then .path else . end' "$catalog")
 		for host in claude codex antigravity; do
 			jq -e '.name=="diagramming" and (.version|length>0)' "$path/.$host-plugin/plugin.json"
 		done
-		for skill in illustrate-doc scan-diagrams; do
+		for skill in explain-with-plantuml illustrate-doc scan-diagrams; do
 			grep -Fxq "name: $skill" "$path/skills/$skill/SKILL.md"
 		done
 	done

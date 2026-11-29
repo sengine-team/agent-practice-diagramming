@@ -1,0 +1,14 @@
+@startuml
+' Illustrative request: "Group my trip photos by day. Show me first."
+' Each option uses the same sample photo, date and destination.
+skinparam backgroundColor #FAFAF8
+skinparam shadowing false
+skinparam defaultFontSize 16
+skinparam roundcorner 8
+title Where would beach.jpg end up?
+rectangle "Today\nOne photo in Downloads" as now #FFFFFF
+rectangle "A. Copy\n\nDownloads: original stays\nTrip / July 12: new copy" as copy #E3F0EB
+rectangle "B. Move\n\nDownloads: original leaves\nTrip / July 12: original arrives" as move #E8EFF9
+now --> copy : Proposed
+now --> move : Proposed
+@enduml

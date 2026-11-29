@@ -9,5 +9,5 @@
       "source": "./plugin"
     }
   ],
-  "description": "Illustrate a document passage from verified sources or scan a repository for diagram opportunities."
+  "description": "Use PlantUML in conversations with people and builders, create visual documentation, illustrate passages, or survey a repository."
 }

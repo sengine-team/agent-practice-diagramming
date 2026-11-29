@@ -1,0 +1,14 @@
+@startuml
+' Illustrative reply: "Keep the originals. Call the new folder Holiday."
+skinparam backgroundColor #FAFAF8
+skinparam shadowing false
+skinparam defaultFontSize 16
+title Revised preview · keep the originals
+folder "Downloads" {
+  file "beach.jpg\nOriginal stays here" as original
+}
+folder "Holiday / July 12" {
+  file "beach.jpg\nNew copy" as copy
+}
+original -right-> copy : Copy
+@enduml
