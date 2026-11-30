@@ -110,7 +110,7 @@ Use `just test --filter 'scratch cleanup' tests` for one case.
 
 The recipes and tests use POSIX `sh`.
 
-The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. With those tools, you can run `just test` and `just lint`. Add DocGraph to PATH for `just docs`.
+The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. With those tools, you can run `just test` and `just lint`. Add Agentic Docs to PATH for `just docs`.
 
 The full check, `just ci` or `just check`, also requires the `sprawl` command from Agentic Sprawl v0.1.0.
 

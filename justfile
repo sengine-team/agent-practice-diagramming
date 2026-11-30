@@ -46,7 +46,7 @@ lint:
 
 # Check the documentation graph.
 docs:
-    docgraph check --strict
+    agentic-docs check --strict
 
 # Compare source growth against the recorded baseline.
 sprawl *ARGS:

@@ -6,8 +6,8 @@ last_verified: 2026-11-30
 
 # agentic-diagramming
 
-<!-- >>> repo-setup:repo-facts sha256:bdc0a8db964994c7643d406080e5681c51426b9c8dcdc497fae4b3af51037246 -->
-The standalone plugin lives in `plugin/skills/`. Use [the README](README.md) for installation and the two illustrated guides. Read [DocGraph](DOCGRAPH.md) before changing indexed documents.
+<!-- >>> repo-setup:repo-facts sha256:a963d7bc55f1bfe11fd0a50635f280e4d81208bade25a82f272bbadd7e0d102f -->
+The standalone plugin lives in `plugin/skills/`. Use [the README](README.md) for installation and the two illustrated guides. Read [Agentic Docs](AGENTIC-DOCS.md) before changing indexed documents.
 <!-- <<< repo-setup:repo-facts -->
 
 <!-- >>> repo-setup:commands-and-gates sha256:6b7769e9545711f8235f389ef8e92134bc6ace299887432d59d409b11db4ade1 -->
