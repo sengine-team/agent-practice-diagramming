@@ -1,8 +1,8 @@
 ---
 Status: active
-Owner: Diagramming maintainers
+Owner: agentic-diagramming maintainers
 Created: 2026-11-29
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 Kind: process
 Level: I1
 ---
@@ -14,7 +14,7 @@ Level: I1
 - **Kind:** process
 - **Status:** active
 - **Level:** I1
-- **Last verified:** 2026-11-29
+- **Last verified:** 2026-11-30
 - **Read when:** filing a bug / defect / investigation report, or looking up an
   open issue's status, evidence, or resolution.
 - **Search terms:** issues folder, bug report, defect report, issue template,
@@ -46,10 +46,7 @@ than in per-machine harness memory.
   - **Open** → `Status: active`.
   - **Resolved / Won't fix / Duplicate** → `Status: retired`, routed through
     `doc-retirer`, with the resolving commit/spec linked in `## Resolution`.
-- **Link it (no orphans):** reference every new issue from a governed doc — by
-  default an **Open issues** bullet in `docs/context/intent-map.md`, or a Risk in
-  `docs/context/current-state.md`. This `README` also links the live issues below,
-  which satisfies the no-orphan rule.
+- **Link the report.** Add it to **Open issues** below. Move the link to **Resolved issues** when the report is retired.
 - **Stage + reindex:** under `mode = "git"` a new doc is invisible until
   `git add`ed; stage it, then `docgraph reindex` and `docgraph check --strict` the
   same turn (a new `dangling` blocks completion).

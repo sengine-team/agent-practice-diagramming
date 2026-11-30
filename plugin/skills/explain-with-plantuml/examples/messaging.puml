@@ -1,0 +1,7 @@
+@startuml
+title Example: Which channel receives the order?
+!include <eip/EIP-PlantUML>
+Message(event, "Order accepted")
+MsgChannel(channel, "Fulfillment queue")
+Send(event, channel)
+@enduml

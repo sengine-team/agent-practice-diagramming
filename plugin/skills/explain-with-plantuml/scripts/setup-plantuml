@@ -25,7 +25,7 @@ case $prefix in
 	;;
 esac
 bin=$prefix/bin
-jar=$prefix/share/diagramming/plantuml-mit-$version.jar
+jar=$prefix/share/agentic-diagramming/plantuml-mit-$version.jar
 command -v dot >/dev/null || fail 'Install Graphviz and put dot on PATH. See the README setup section.'
 work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-setup.XXXXXXXX")
 jar_tmp=''
@@ -93,7 +93,7 @@ launcher_tmp=$(mktemp "$bin/.plantuml.XXXXXXXX")
 cat >"$launcher_tmp" <<EOF_LAUNCH
 #!/bin/sh
 set -eu
-exec java -Djava.awt.headless=true -jar "\$(dirname "\$0")/../share/diagramming/plantuml-mit-$version.jar" "\$@"
+exec java -Djava.awt.headless=true -jar "\$(dirname "\$0")/../share/agentic-diagramming/plantuml-mit-$version.jar" "\$@"
 EOF_LAUNCH
 chmod 755 "$launcher_tmp"
 ln "$launcher_tmp" "$bin/plantuml" || [ -f "$bin/plantuml" ]

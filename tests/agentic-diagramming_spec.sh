@@ -1,5 +1,5 @@
 # ShellSpec runs each check in the selected shell.
-Describe 'Diagramming'
+Describe 'agentic-diagramming'
 It 'renders guide and conversation images with the shipped labels'
 When run script tests/check-render.sh guides
 The status should be success

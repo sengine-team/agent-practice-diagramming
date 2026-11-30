@@ -1,10 +1,10 @@
 ---
 kind: process
 status: active
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 ---
 
-# Diagramming
+# agentic-diagramming
 
 <!-- >>> repo-setup:repo-facts sha256:bdc0a8db964994c7643d406080e5681c51426b9c8dcdc497fae4b3af51037246 -->
 The standalone plugin lives in `plugin/skills/`. Use [the README](README.md) for installation and the two illustrated guides. Read [DocGraph](DOCGRAPH.md) before changing indexed documents.

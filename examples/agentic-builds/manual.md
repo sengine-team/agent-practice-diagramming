@@ -6,7 +6,7 @@ the root justfile. Keep the existing recipe body, including any scratch
 wrapper.
 
 ```just
-# opinionated-builds: pytest
+# agentic-builds: pytest
 test *args:
 ```
 
@@ -27,3 +27,5 @@ If the reminder stays quiet, check the hook's enablement and the shell
 call's working directory. Check that the annotation is flush left and sits
 directly above the variadic recipe. Remove the annotation to opt out for the
 project. The recipe remains available when the hook is off.
+
+[Source guide at the illustrated revision](https://github.com/sengine-team/agentic-builds/blob/8463da9ab10e9df6aa48a94cb5c51c35d7eb1cb9/docs/manual.md)

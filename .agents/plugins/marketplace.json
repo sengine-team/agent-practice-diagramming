@@ -1,11 +1,11 @@
 {
-  "name": "diagramming-local",
+  "name": "agentic-diagramming-local",
   "interface": {
-    "displayName": "Diagramming"
+    "displayName": "agentic-diagramming"
   },
   "plugins": [
     {
-      "name": "diagramming",
+      "name": "agentic-diagramming",
       "source": {
         "source": "local",
         "path": "./plugin"

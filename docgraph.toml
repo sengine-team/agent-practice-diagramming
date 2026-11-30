@@ -24,7 +24,7 @@ reference_exclude = ['CLAUDE.md', 'agent/**', 'agents/**', 'skills/**', 'prompts
 "issues/**" = { kind = "issue", status = "active" }
 "decisions/**" = { kind = "decision", status = "active" }
 
-# rules are ON; run `make`/CI with `docgraph check --advisory` until the baseline is clean, then drop --advisory.
+# The just docs recipe checks the graph in strict mode.
 [workflow]
 enabled = true
 enforce_frontmatter_on_touched = true

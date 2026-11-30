@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 ---
 
 # Writing style

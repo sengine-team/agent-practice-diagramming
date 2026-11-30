@@ -1,4 +1,4 @@
-# diagramming task runner. `just` lists the recipes; `just ci` is the full gate.
+# agentic-diagramming task runner. `just` lists the recipes; `just ci` is the full gate.
 set shell := ["sh", "-eu", "-c"]
 set dotenv-filename := ".env.just"
 set positional-arguments
@@ -12,10 +12,10 @@ install agent:
     #!/bin/sh
     set -eu
     case "$1" in
-        claude) claude plugin install diagramming --marketplace "$PWD" ;;
+        claude) claude plugin install agentic-diagramming --marketplace "$PWD" ;;
         codex)
             codex plugin marketplace add "$PWD"
-            codex plugin add diagramming@diagramming-local
+            codex plugin add agentic-diagramming@agentic-diagramming-local
             ;;
         grok) grok plugin install "$PWD/plugin" --trust ;;
         agy) agy plugin install "$PWD/plugin" ;;
@@ -58,6 +58,6 @@ check: lint test docs sprawl
 # Full CI gate.
 ci: check
 
-# Remove completed diagramming runs from the configured scratch directory.
+# Remove completed agentic-diagramming runs from the configured scratch directory.
 clean:
     @scripts/clean-build-scratch

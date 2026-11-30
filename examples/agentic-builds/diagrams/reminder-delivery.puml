@@ -1,5 +1,5 @@
 @startuml
-' Opinionated Builds 1b58b74, docs/manual.md, "Point agents to the pytest recipe".
+' Agentic Builds 8463da9, docs/manual.md, "Point agents to the pytest recipe".
 ' plugin/hooks.json maps run_command to PreToolUse and PreInvocation to --deliver.
 ' plugin/hooks/remind.py: handle matches a command; dispatch + agy_queue store its advice.
 ' agy_pending keys the file by conversation UUID. dispatch(deliver=True) reads,

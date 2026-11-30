@@ -1,14 +1,14 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 ---
 
-# Diagramming
+# agentic-diagramming
 
 Ask your agent to draw what it understood, show how something works, or compare two ways forward. The `explain-with-plantuml` skill turns the answer into a picture you can discuss in chat or keep as standalone documentation. Start with your question. You can ask in everyday language.
 
-[Install Diagramming for your agent](docs/install.md)
+[Install agentic-diagramming for your agent](docs/install.md)
 
 ## Work out a request with your agent
 
@@ -40,11 +40,30 @@ The lock explains why cleanup must skip a busy run. The source names the scripts
 
 Other questions need different views. Use a deployment map for a rollout, a wireframe for a proposed screen, or a dependency diagram for a handoff.
 
+## Explain an architecture
+
+**Builder:** “Where does a search request go after it reaches the Kubernetes service?”
+
+![In this example the Search service on port 80 routes requests to the Search API pod on port 8080.](plugin/skills/explain-with-plantuml/examples/kubernetes.svg)
+
+[Diagram source](plugin/skills/explain-with-plantuml/examples/kubernetes.puml)
+
+Pick a library for the relationship you need to explain. These examples use local includes in the shipped PlantUML JAR. Each describes a hypothetical system.
+
+| Reader’s question | Library and editable example |
+| --- | --- |
+| Who uses the catalog? | [C4 system context](plugin/skills/illustrate-doc/references/diagram-guide.md) |
+| Which application implements product search? | [ArchiMate](plugin/skills/explain-with-plantuml/examples/archimate.puml) |
+| Which channel receives an accepted order? | [Enterprise Integration Patterns](plugin/skills/explain-with-plantuml/examples/messaging.puml) |
+| Where does the thumbnail worker write its output? | [AWS](plugin/skills/explain-with-plantuml/examples/aws.puml), [Azure](plugin/skills/explain-with-plantuml/examples/azure.puml), [Google Cloud](plugin/skills/explain-with-plantuml/examples/gcp.puml) |
+
+To list the libraries and versions inside this JAR, run `plugin/skills/explain-with-plantuml/scripts/plantuml -stdlib` from the checkout.
+
 ## Illustrate a document or survey a repository
 
 Give `illustrate-doc` a document and a reader’s question. It checks the answer against its sources and embeds the rendered diagram beside the relevant passage with a text alternative.
 
-> Use illustrate-doc on examples/opinionated-builds/manual.md. When does Antigravity deliver the pytest reminder to the model?
+> Use illustrate-doc on examples/agentic-builds/manual.md. When does Antigravity deliver the pytest reminder to the model?
 
 For a repository-wide survey, ask for `scan-diagrams`. It returns candidate passages and reader questions.
 
@@ -54,9 +73,11 @@ Follow the [installation guide](docs/install.md) to install all three skills for
 
 ## Set up PlantUML
 
-The installed explanation skill includes PlantUML 1.2026.9 and its C4 library. Start your agent in the project where you want the diagram. The skill’s launcher reads and writes diagram files in that project.
+The installed explanation skill includes PlantUML 1.2026.9 and its standard library. Start your agent in the project where you want the diagram. The skill’s launcher reads and writes diagram files in that project.
 
-With mise 2026.11.10 or newer on PATH, the first render installs OpenJDK 21.0.13.1 and Graphviz 14.1.2 into your mise cache. Later renders can run offline. On WSL 2, install mise in the Linux distribution where the agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
+With mise 2026.11.10 or newer on PATH, the first render installs OpenJDK 21.0.13.1 and Graphviz 14.1.2 in your mise cache if needed. The shipped examples run offline once those tools are cached.
+
+On WSL 2, install mise in the Linux distribution where the agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
 
 To try the bundled renderer yourself, run this from the checkout. The SVG appears beside the source.
 
@@ -78,9 +99,9 @@ Setup reuses a working PlantUML on PATH.
 | Ubuntu or Debian, including WSL 2 | Install `default-jre-headless`, `graphviz` and `fonts-dejavu-core` with apt. Run setup inside the Linux distribution. |
 | Other Linux distributions | Use the distribution's packages for Java 17 or newer, Graphviz, fonts and a SHA-256 utility. |
 
-When PlantUML is missing or fails the render, setup copies the bundled JAR and checks its SHA-256 before running it.
+If setup needs a new launcher, it verifies the bundled JAR’s SHA-256 and installs a copy. If the destination already holds a broken launcher, setup asks you to repair it or choose another prefix.
 
-Setup installs the launcher in `$HOME/.local/bin`. Put that directory first on the agent's PATH, for example with `export PATH="$HOME/.local/bin:$PATH"` before starting the agent.
+The default launcher directory is `$HOME/.local/bin`. Put that directory first on the agent's PATH, for example with `export PATH="$HOME/.local/bin:$PATH"` before starting the agent.
 
 Set `PLANTUML_PREFIX` to an absolute directory to use a different prefix. Setup preserves existing launchers at the destination.
 
@@ -98,14 +119,14 @@ For a manual install, copy the complete `explain-with-plantuml` skill directory,
 
 ## Read the illustrated guides
 
-The pilots use excerpts from Opinionated Builds revision `1b58b74fc827aba0a6e7d8e29b5d25a0056e8914`. Each editable diagram identifies its upstream evidence.
+The pilots use excerpts from [Agentic Builds at revision 8463da9](https://github.com/sengine-team/agentic-builds/tree/8463da9ab10e9df6aa48a94cb5c51c35d7eb1cb9). Each editable diagram identifies its upstream evidence.
 
-- The [Opinionated Builds install example](examples/opinionated-builds/install.md) traces four hosts to two installation routes. Its decision flow follows the upstream install recipe.
-- The [hook manual](examples/opinionated-builds/manual.md) follows a reminder across two Antigravity events. Its sequence follows the hook registration and the code that saves and delivers the reminder.
+- The [Agentic Builds install example](examples/agentic-builds/install.md) traces four hosts to two installation routes. Its decision flow follows the upstream install recipe.
+- The [hook manual](examples/agentic-builds/manual.md) follows a reminder across two Antigravity events. Its sequence follows the hook registration and the code that saves and delivers the reminder.
 
 ## Run the repository checks
 
-Open a shell with the contributor tools from the Diagramming checkout.
+Open a shell with the contributor tools from the agentic-diagramming checkout.
 
 ```sh
 mise -E dev install
@@ -113,7 +134,7 @@ mise -E dev exec -- sh
 just test
 ```
 
-The suite renders the conversation diagrams, document pilots and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
+The suite renders the conversation diagrams, document pilots, architecture examples and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
 
 Use `just test --filter 'scratch cleanup' tests` for one case.
 

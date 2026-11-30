@@ -21,7 +21,7 @@ reason = "Owner approved 101 lines for the POSIX suite and renderer checks, plus
 name = "renderer-setup"
 paths = ["plugin/skills/explain-with-plantuml/scripts/**"]
 budget_lines = 120
-reason = "Download, verify and exercise the user-local PlantUML release."
+reason = "Verify and run the bundled PlantUML release with the selected Java and Graphviz."
 owns = "Verify the active renderer and install a working PlantUML command when needed."
 
 [[module]]

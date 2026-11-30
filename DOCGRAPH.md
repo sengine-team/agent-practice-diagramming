@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-11-29
+last_verified: 2026-11-30
 ---
 
 # DOCGRAPH.md — shared docgraph rules
@@ -20,7 +20,7 @@ last_verified: 2026-11-29
 Use in order; stop when results are found:
 
 1. MCP `find_docs` / `doc_neighbors` — preferred (in-session, ranked).
-2. `docgraph search` / `docgraph neighbors` via Bash — MCP absent, package installed.
+2. `docgraph search` / `docgraph neighbors` from the shell — MCP absent, package installed.
 3. `rg` over `docs/` — docgraph absent; read each hit's `## Agent Index`.
 
 Empty-result rule: an empty `find_docs` result is not proof of absence.
@@ -41,8 +41,7 @@ them. Default ladder:
    section under a char cap (or `rg -n` / `sed -n` once the file is known).
 4. `get_doc(body_mode="full")` only when sectioned context is insufficient.
 
-Reindex same-turn after editing indexed docs. This budget never overrides
-required current-state, intent, or governance reads.
+Reindex same-turn after editing indexed docs. Follow the project guidance in [AGENTS.md](AGENTS.md).
 
 ## Lifecycle semantics
 
@@ -51,18 +50,11 @@ Nodes carry `status` (draft → active → implemented → retired) and
 truth; do not rely on them. `provenance: inferred` plus age over 30 days means
 legacy-unverified; require human-verified status.
 
-## Injected ground truth (authored, not synthesised)
+## Project documents
 
-- `docs/context/current-state.md` — operational digest: what matters now,
-  in-flight work, risks.
-- `docs/context/intent-map.md` — active/deferred/rejected bets; "do not build
-  yet" items.
-- `docs/context/decisions.md` — durable decisions with rationale. Append new
-  entries; never rewrite a prior entry's own text or date. A reversed decision
-  gets a new entry that marks the old one superseded and links to it, rather
-  than deleting it. For a repo with enough decisions to want one governed doc
-  per decision, use the `decision` kind instead (`docs/decisions/`, a
-  `Supersedes / Superseded-by` section per doc).
+The [README](README.md) covers the skills, examples and test commands. The [installation guide](docs/install.md) lists each host’s install route. Record bugs in the [issue index](docs/issues/README.md).
+
+This checkout has no separate context or decision documents.
 
 ## Commands
 

@@ -1,0 +1,9 @@
+@startuml
+title Example: Where does the worker save a preview?
+!include <azure/AzureCommon>
+!include <azure/Compute/AzureFunction>
+!include <azure/Storage/AzureBlobStorage>
+AzureFunction(worker, "Thumbnail worker", "Function")
+AzureBlobStorage(bucket, "Preview container", "Blob storage")
+worker --> bucket : Writes thumbnail
+@enduml

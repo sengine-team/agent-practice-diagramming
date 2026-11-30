@@ -3,7 +3,7 @@
   ISSUE REPORT TEMPLATE — copy to docs/issues/YYYY-MM-DD-short-slug.md and fill in.
   This file is excluded from the docgraph index (the marker above). The COPY you
   create is a real governed node, so keep its frontmatter + Agent Index and link it
-  from a governed doc (intent-map "Open issues" or current-state "Risks").
+  from the Open issues section in this folder’s README.
 
   Conventions (see ./README.md):
     - Filename: YYYY-MM-DD-short-slug.md
@@ -34,7 +34,7 @@ Level: I1                 # I1 repo-wide | I2 narrow/local
 - **Affected version:** <pkg + version / commit>
 - **Read when:** <when a future agent should pull this up>
 - **Search terms:** <comma-separated symptoms, error strings, component names>
-- **Relates to:** [<governed doc>](<relative/path.md>)
+- **Relates to:** [Issue index](README.md)
 
 ## Summary
 
