@@ -1,11 +1,13 @@
 ---
 name: explain-with-plantuml
-description: Use PlantUML to help people and agents understand each other in conversation, or create standalone visual documentation. Use when a person wants to see what the agent understood, compare choices, explain a design, trace a failure, or hand work to another builder.
+description: Use when someone wants a PlantUML explanation, decision preview, failure trace, or standalone diagram, or when a planner or Agentic Architecture asks for a picture that answers a specific question.
 ---
 
 # Explain with PlantUML
 
 Start with what the person needs to understand, decide, or do next. A question in chat, a change under review, a trace, or a sketch is enough. When a paragraph makes the reader keep track of several actors, branches, or options, draw the relationship where you would otherwise explain it in prose. The person need not ask for a diagram by name.
+
+When a planner or Agentic Architecture calls this skill, use its reader question, supporting facts or proposal, and the artifact it wants back. Honor its choice of diagram kind and whether the visual is optional or required. Ask one focused question if a missing detail blocks the answer. Stay within this question and its evidence. The caller owns the survey, design, and next decision.
 
 | Question | What to draw |
 | --- | --- |
@@ -26,8 +28,10 @@ For deployment, cloud, enterprise architecture and messaging diagrams, start wit
 
 Render with the [bundled PlantUML launcher](scripts/plantuml). Set `skill_dir` to the absolute directory containing this SKILL.md and run the launcher from the caller’s working directory. With mise available, first use can download the pinned Java and Graphviz runtimes. If downloads are restricted, provision them before rendering.
 
-For a chat answer, use a temporary artifact the person can open. For project documentation, keep the source and image together in the project’s diagram directory. Write an editable `.puml` and render it locally, for example with `"$skill_dir/scripts/plantuml" -failfast2 -tsvg cleanup.puml`. Use local or bundled includes. If the renderer is missing or cannot load C4, the bundled `scripts/setup-plantuml` checks the available renderer and can install a verified copy. Run it with `--check` for a render test alone. Open the render at the width the reader will see. Follow the arrows, read the labels, and try to answer the original question from the picture. Repair and render again if a reader would have to guess. If rendering or inspection fails, call the source a draft and identify the missing check.
+For a chat answer, use a temporary artifact the person can open. For project documentation, keep the source and image together in the project’s diagram directory. Write an editable `.puml` and render it locally, for example with `"$skill_dir/scripts/plantuml" -failfast2 -tsvg cleanup.puml`. Use local or bundled includes. Check the command's exit status and open the image from this run at the width the reader will see. Follow the arrows, read the labels, and answer the original question from the picture. Repair and render again if a reader would have to guess.
 
-In chat, show the picture in the reply when supported. Otherwise link the image directly. Give a short text alternative stating the answer, link the editable source, and name the decision or next check when one remains. In a conversation about intent, point to the uncertain part and ask one concrete question, such as “Should the original photo stay in Downloads?” A reply can change a label, branch, or outcome. Redraw the affected part and show the revised result. If the person asked for a preview, stop there so they can check it.
+If an optional visual cannot be rendered or inspected, answer the question in text so the caller can continue. If a required image cannot be rendered or inspected, report the failed command or unavailable check and mark delivery incomplete. An explicit request to render makes the image required. Link any editable source as a draft. A pre-existing image cannot verify the current render. The bundled `scripts/setup-plantuml --check` tests the available renderer, including C4. Run setup without `--check` only when installation is authorized.
 
-For a lasting guide or handoff, put the same material where the reader will look for it. An existing document is optional. Use `illustrate-doc` when the caller specifically wants an image embedded beside an existing passage.
+In chat, show the picture in the reply when supported. Otherwise link the image directly. Give a short text alternative stating the answer, link the editable source, and name the decision or next check when one remains. For a handoff, return the answer, source and image paths when available, and render and inspection status to the caller so it can resume. In a conversation about intent, point to the uncertain part and ask one concrete question, such as “Should the original photo stay in Downloads?” A reply can change a label, branch, or outcome. Redraw the affected part and show the revised result. If the person asked for a preview, stop there so they can check it.
+
+For a lasting guide or handoff, put the same material where the reader will look for it. An existing document is optional. Use `illustrate-doc` directly when the caller wants an image embedded beside a named passage.
