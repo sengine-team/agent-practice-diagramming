@@ -6,7 +6,9 @@ last_verified: 2026-11-29
 
 # Install Diagramming for your agent
 
-From the root of a local Diagramming checkout, run the install command for the agent you use. Have Just and the agent’s CLI on PATH in the environment where the agent runs. For WSL 2, run the command inside the same Linux distribution as the agent.
+Start in the Diagramming checkout with your agent’s CLI on PATH. On WSL 2, use the Linux distribution where your agent runs.
+
+If you use mise, run `mise install`, then `mise exec -- sh`. Run the commands below in that shell. Mise supplies Just and the renderer. If you already manage those tools yourself, use your usual shell. [Set up PlantUML](../README.md#set-up-plantuml)
 
 | Agent | Run | What the recipe does |
 | --- | --- | --- |

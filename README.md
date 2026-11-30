@@ -54,11 +54,24 @@ Follow the [installation guide](docs/install.md) to install all three skills for
 
 ## Set up PlantUML
 
-Set up PlantUML from the checkout with `just setup-plantuml`.
+Install mise 2026.11.10 or newer, then run these commands from the Diagramming checkout. On WSL 2, run them inside the Linux distribution where your agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
+
+```sh
+mise install
+mise exec -- just setup-plantuml --check
+```
+
+Mise supplies Just, Graphviz and PlantUML, including the runtime the renderer needs. The check renders a C4 diagram and prints the path to the working renderer.
+
+To give your agent the same tools in another project, run `mise exec -- sh` from the Diagramming checkout. In that shell, change to your project and start your agent.
+
+### Use existing tools or system packages
+
+If you manage the tools yourself, install the prerequisites below and run `just setup-plantuml` from the checkout.
 
 Without Just, run `plugin/skills/explain-with-plantuml/scripts/setup-plantuml` directly. The installed explanation skill also carries this script.
 
-Setup checks Graphviz and renders a C4 system diagram to SVG. The diagram shows a system's architecture. A working PlantUML on PATH needs no download.
+Setup reuses a working PlantUML on PATH.
 
 | Platform | Prerequisites |
 | --- | --- |
@@ -97,15 +110,21 @@ The pilots use excerpts from Opinionated Builds revision `1b58b74fc827aba0a6e7d8
 
 ## Run the repository checks
 
-Run `just test` to render the conversation diagrams, document pilots and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
+Open a shell with the contributor tools from the Diagramming checkout.
+
+```sh
+mise -E dev install
+mise -E dev exec -- sh
+just test
+```
+
+The suite renders the conversation diagrams, document pilots and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
 
 Use `just test --filter 'scratch cleanup' tests` for one case.
 
 The recipes and tests use POSIX `sh`.
 
-Install ShellSpec, Just, PlantUML, Graphviz, Perl 5, jq, xmllint and rsvg-convert to run the suite. The full gate also needs shfmt, ShellCheck, DocGraph and Sprawl.
-
-Run the full gate with `just ci` or `just check`.
+The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. Add DocGraph and Sprawl to PATH, then run `just ci` or `just check` in the same shell for the full gate.
 
 Set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
 

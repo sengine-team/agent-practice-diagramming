@@ -1,0 +1,8 @@
+[tools]
+shellspec = "0.28.1"
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+"conda:jq" = "1.8.1"
+"conda:librsvg" = "2.62.4"
+"conda:libxml2" = "2.15.4"
+"conda:perl" = "5.32.1"
