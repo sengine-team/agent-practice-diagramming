@@ -1,5 +1,5 @@
 {
-  "name": "agentic-diagramming",
+  "name": "agent-practice-diagramming",
   "version": "0.4.0",
   "description": "Use PlantUML in conversations with people and builders, create visual documentation, illustrate passages, or survey a repository.",
   "skills": "./skills/"

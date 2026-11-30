@@ -4,10 +4,10 @@ status: active
 last_verified: 2026-11-30
 ---
 
-# agentic-diagramming
+# Agent Practice Diagramming
 
-<!-- >>> repo-setup:repo-facts sha256:a963d7bc55f1bfe11fd0a50635f280e4d81208bade25a82f272bbadd7e0d102f -->
-The standalone plugin lives in `plugin/skills/`. Use [the README](README.md) for installation and the two illustrated guides. Read [Agentic Docs](AGENTIC-DOCS.md) before changing indexed documents.
+<!-- >>> repo-setup:repo-facts sha256:7cf581fc6b6fef7a2563b3dc8df7e993918fc5e599f8febcb9e1c09109113ce9 -->
+The standalone plugin lives in `plugin/skills/`. Use [the README](README.md) for installation and the two illustrated guides. Read [Agent Practice Docs](AGENT-PRACTICE-DOCS.md) before changing indexed documents.
 <!-- <<< repo-setup:repo-facts -->
 
 <!-- >>> repo-setup:commands-and-gates sha256:6b7769e9545711f8235f389ef8e92134bc6ace299887432d59d409b11db4ade1 -->

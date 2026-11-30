@@ -7,7 +7,7 @@ description: Use when a reader needs a diagram beside a particular document pass
 
 Start with the document and the question its reader needs to answer. Locate the paragraph where the reader faces that question. Read its surrounding section and follow the specific references needed to check the answer.
 
-For a handoff from a planner or Agentic Architecture, use the selected passage and any supplied diagram kind. Check the evidence for the reader's question and return the result to the caller so it can resume its work.
+For a handoff from a planner or Agent Practice Architecture, use the selected passage and any supplied diagram kind. Check the evidence for the reader's question and return the result to the caller so it can resume its work.
 
 1. **Choose what to show.** Write the answer in one sentence. Pick a C4 view for boundaries, a sequence for message order, a decision flow for a choice, or a state diagram for the life of one thing. The [diagram guide](references/diagram-guide.md) gives selection rules and PlantUML examples. If the passage already answers the question clearly and a picture adds nothing, explain that judgment.
 2. **Check the relationships.** Trace every arrow, condition, boundary and ordering claim to a document heading, configuration key, test or implementation symbol. Record the locations in short comments in the diagram source. Distinguish intended behavior from observed behavior if the sources disagree. Narrow the picture or flag the unresolved relationship before drawing it.

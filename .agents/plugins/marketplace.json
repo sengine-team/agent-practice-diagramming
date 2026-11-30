@@ -1,11 +1,11 @@
 {
-  "name": "agentic-diagramming-local",
+  "name": "agent-practice-diagramming-local",
   "interface": {
-    "displayName": "agentic-diagramming"
+    "displayName": "Agent Practice Diagramming"
   },
   "plugins": [
     {
-      "name": "agentic-diagramming",
+      "name": "agent-practice-diagramming",
       "source": {
         "source": "local",
         "path": "./plugin"

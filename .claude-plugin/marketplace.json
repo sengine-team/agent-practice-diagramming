@@ -1,11 +1,11 @@
 {
-  "name": "agentic-diagramming-local",
+  "name": "agent-practice-diagramming-local",
   "owner": {
-    "name": "agentic-diagramming maintainers"
+    "name": "Agent Practice Diagramming maintainers"
   },
   "plugins": [
     {
-      "name": "agentic-diagramming",
+      "name": "agent-practice-diagramming",
       "source": "./plugin"
     }
   ],

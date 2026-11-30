@@ -25,7 +25,7 @@ case $prefix in
 	;;
 esac
 bin=$prefix/bin
-install_dir=$prefix/share/agentic-diagramming
+install_dir=$prefix/share/agent-practice-diagramming
 jar=$install_dir/plantuml-mit-$version.jar
 runtime=$(dirname "$0")
 runtime=$runtime/../runtime
@@ -72,7 +72,7 @@ write_launcher() {
 	cat <<EOF_LAUNCH
 #!/bin/sh
 set -eu
-exec java -Djava.awt.headless=true -jar "\$(dirname "\$0")/../share/agentic-diagramming/plantuml-mit-$version.jar" "\$@"
+exec java -Djava.awt.headless=true -jar "\$(dirname "\$0")/../share/agent-practice-diagramming/plantuml-mit-$version.jar" "\$@"
 EOF_LAUNCH
 }
 install_notices() {

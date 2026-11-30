@@ -4,11 +4,13 @@ status: active
 last_verified: 2026-11-30
 ---
 
-# agentic-diagramming
+# Agent Practice Diagramming
 
 Ask your agent to draw what it understood, show how something works, or compare two ways forward. The `explain-with-plantuml` skill turns the answer into a picture you can discuss in chat or keep as standalone documentation. Start with your question. You can ask in everyday language.
 
-[Install agentic-diagramming for your agent](docs/install.md)
+Agent Practice Diagramming is part of the Agent Practices family.
+
+[Install Agent Practice Diagramming for your agent](docs/install.md)
 
 ## Work out a request with your agent
 
@@ -96,7 +98,7 @@ These examples use a fictional Field Notes extension. Each guide gives the facts
 
 ## Run the repository checks
 
-Open a shell with the contributor tools from the agentic-diagramming checkout.
+Open a shell with the contributor tools from the agent-practice-diagramming checkout.
 
 ```sh
 mise -E dev install
@@ -110,9 +112,9 @@ Use `just test --filter 'scratch cleanup' tests` for one case.
 
 The recipes and tests use POSIX `sh`.
 
-The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. With those tools, you can run `just test` and `just lint`. Add Agentic Docs to PATH for `just docs`.
+The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. With those tools, you can run `just test` and `just lint`. Add Agent Practice Docs to PATH for `just docs`.
 
-The full check, `just ci` or `just check`, also requires the `sprawl` command from Agentic Sprawl v0.1.0.
+The full check, `just ci` or `just check`, also requires `agent-practice-sprawl`.
 
 Set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
 
@@ -126,7 +128,7 @@ See the [agent instructions](AGENTS.md), [writing style](docs/process/writing-st
 
 ## License
 
-The original agentic-diagramming code, skills, and documentation are licensed under the [Apache License 2.0](LICENSE). The standalone plugin includes a [copy of that license](plugin/LICENSE).
+The original Agent Practice Diagramming code, skills, and documentation are licensed under the [Apache License 2.0](LICENSE). The standalone plugin includes a [copy of that license](plugin/LICENSE).
 
 The bundled PlantUML JAR is the upstream MIT build. The plugin includes its [license](plugin/skills/explain-with-plantuml/runtime/LICENSE-PlantUML) and [source record](plugin/skills/explain-with-plantuml/runtime/SOURCE).
 

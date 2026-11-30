@@ -21,7 +21,7 @@ test_shell=$(command -v "${TEST_SHELL:-sh}")
 skill=plugin/skills/explain-with-plantuml
 export PLANTUML_PREFIX="$work/install prefix"
 export PATH="$work/tools"
-install_dir=$PLANTUML_PREFIX/share/agentic-diagramming
+install_dir=$PLANTUML_PREFIX/share/agent-practice-diagramming
 notice=$install_dir/LICENSE-PlantUML
 
 "$test_shell" "$skill/scripts/setup-plantuml"

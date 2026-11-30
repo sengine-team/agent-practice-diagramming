@@ -6,6 +6,6 @@ if [ "${BUILD_SCRATCH_ROOT+x}" != x ]; then
 fi
 : "${BUILD_SCRATCH_ROOT:?set BUILD_SCRATCH_ROOT to a writable directory}"
 root=$(CDPATH='' cd -P -- "$BUILD_SCRATCH_ROOT/." && pwd -P)
-TMPDIR=$(mktemp -d "$root/agentic-diagramming.XXXXXXXX")
+TMPDIR=$(mktemp -d "$root/agent-practice-diagramming.XXXXXXXX")
 export TMPDIR
 exec perl "$(dirname "$0")/lib/scratch-lock.pl" run "$TMPDIR" "$@"

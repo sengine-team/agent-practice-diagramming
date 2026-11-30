@@ -43,20 +43,20 @@ Rel(reader, plugin, "Renders")
 @enduml
 PUML
 export PATH="$work/with-mise:$work/tools"
-unset AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS
+unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS
 launcher=plugin/skills/explain-with-plantuml/scripts/plantuml
 
 "$test_shell" "$launcher" -failfast2 -tsvg "$work/input.puml"
 [ -s "$work/input.svg" ]
 [ -s "$PLANTUML_TEST_LOG" ]
 
-export AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS=1
+export AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1
 PLANTUML_TEST_LOG=$work/opt-out-mise.log
 "$test_shell" "$launcher" -failfast2 -tsvg -o "$work/opt-out" "$work/input.puml"
 [ -s "$work/opt-out/input.svg" ]
 [ ! -e "$PLANTUML_TEST_LOG" ]
 
-unset AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS
+unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS
 export PATH="$work/tools"
 "$test_shell" "$launcher" -failfast2 -tsvg -o "$work/no-mise" "$work/input.puml"
 [ -s "$work/no-mise/input.svg" ]

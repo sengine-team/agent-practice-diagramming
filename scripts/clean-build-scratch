@@ -6,7 +6,7 @@ if [ "${BUILD_SCRATCH_ROOT+x}" != x ]; then
 fi
 : "${BUILD_SCRATCH_ROOT:?set BUILD_SCRATCH_ROOT to a writable directory}"
 root=$(CDPATH='' cd -P -- "$BUILD_SCRATCH_ROOT/." && pwd -P)
-for run in "$root"/agentic-diagramming.*; do
+for run in "$root"/agent-practice-diagramming.*; do
 	[ -d "$run" ] && [ ! -L "$run" ] && [ -f "$run/.build-scratch-run" ] || continue
 	perl "$(dirname "$0")/lib/scratch-lock.pl" clean "$run"
 done

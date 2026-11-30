@@ -4,7 +4,7 @@ status: active
 last_verified: 2026-11-30
 ---
 
-# Install agentic-diagramming for your agent
+# Install Agent Practice Diagramming for your agent
 
 Install the plugin on Linux or macOS, or inside WSL 2 on Windows. Use mise for the pinned runtime, or install Java, Graphviz and fonts through your system package manager. The plugin already includes the PlantUML JAR.
 
@@ -46,8 +46,8 @@ Sign in with a GitHub account that can read the private repository. If you alrea
 
 ```sh
 gh auth login --hostname github.com
-gh repo clone sengine-team/agentic-diagramming
-cd agentic-diagramming
+gh repo clone sengine-team/agent-practice-diagramming
+cd agent-practice-diagramming
 ```
 
 ## Choose your renderer tools
@@ -107,7 +107,7 @@ Return to your normal user shell on Linux. On either platform, check that the to
 ```sh
 java -version
 dot -V
-export AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS=1
+export AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1
 ```
 
 To use the install recipes with system tools, install Just through your package manager or use its official install instructions. On macOS, run `brew install just`. You can also use the direct host commands below. [Just installation](https://github.com/casey/just#installation)
@@ -117,7 +117,7 @@ To use the install recipes with system tools, install Just through your package 
 From the checkout root, copy the photo example to a temporary directory and render it with the bundled launcher. Run this in the shell you prepared for mise or system tools.
 
 ```sh
-preview_dir=$(mktemp -d "${TMPDIR:-/tmp}/agentic-diagramming.XXXXXXXX")
+preview_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-practice-diagramming.XXXXXXXX")
 cp examples/agent-conversation/photo-choice.puml "$preview_dir/"
 plugin/skills/explain-with-plantuml/scripts/plantuml -failfast2 -tsvg "$preview_dir/photo-choice.puml"
 test -s "$preview_dir/photo-choice.svg" && printf '%s\n' "$preview_dir/photo-choice.svg"
@@ -143,14 +143,14 @@ If mise supplies Just, run the recipe through mise. For example, use `mise exec 
 For Claude Code, install from the checkout’s marketplace.
 
 ```sh
-claude plugin install agentic-diagramming --marketplace "$PWD"
+claude plugin install agent-practice-diagramming --marketplace "$PWD"
 ```
 
 For Codex, register the local marketplace and then add the plugin.
 
 ```sh
 codex plugin marketplace add "$PWD" &&
-codex plugin add agentic-diagramming@agentic-diagramming-local
+codex plugin add agent-practice-diagramming@agent-practice-diagramming-local
 ```
 
 For Grok, install the plugin directory and grant it trust.
@@ -165,7 +165,7 @@ For Antigravity, use the command in the Just recipe.
 agy plugin install "$PWD/plugin"
 ```
 
-For other agents, follow the [instructions for using the skills directly](../README.md#use-another-agent). If your host still lists the earlier `diagramming` plugin, remove it through that host’s plugin manager after verifying the new installation.
+For other agents, follow the [instructions for using the skills directly](../README.md#use-another-agent). After verifying the new installation, remove any previous registration for this plugin through your host’s plugin manager.
 
 ## Try all three skills
 
@@ -202,7 +202,7 @@ Get-Item (Join-Path $preview.FullName 'photo-choice.svg')
 
 - **GitHub cannot find the repository.** Run `gh auth status --hostname github.com` and check that the signed-in account can read the private repository.
 - **mise is missing, too old, or refuses a config.** Run `command -v mise` and `mise --version` from the shell that starts your agent. If mise names an untrusted config, review that file and run `mise trust` with its path. The installed skill may have its own copy of the runtime config.
-- **mise cannot install the pinned tools.** Check network access or use the system packages. If you switch back to mise later, run `unset AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS` in the shell that starts your agent.
+- **mise cannot install the pinned tools.** Check network access or use the system packages. If you switch back to mise later, run `unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS` in the shell that starts your agent.
 - **Graphviz or text rendering fails.** From the checkout, run `plugin/skills/explain-with-plantuml/scripts/plantuml -testdot`. If you use system tools, check `java -version` and `dot -V`, and make sure you have installed fonts. If the checkout renders but the agent cannot render, check the agent’s PATH and system-tools flag.
 - **The agent cannot find a skill.** Check that the plugin is enabled for that host and start a fresh session. On Windows, run the agent inside the same WSL 2 distribution where you installed the plugin.
 

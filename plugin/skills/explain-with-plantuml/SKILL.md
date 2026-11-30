@@ -1,13 +1,13 @@
 ---
 name: explain-with-plantuml
-description: Use when someone wants a PlantUML explanation, decision preview, failure trace, or standalone diagram, or when a planner or Agentic Architecture asks for a picture that answers a specific question.
+description: Use when someone wants a PlantUML explanation, decision preview, failure trace, or standalone diagram, or when a planner or Agent Practice Architecture asks for a picture that answers a specific question.
 ---
 
 # Explain with PlantUML
 
 Start with what the person needs to understand, decide, or do next. A question in chat, a change under review, a trace, or a sketch is enough. When a paragraph makes the reader keep track of several actors, branches, or options, draw the relationship where you would otherwise explain it in prose. The person need not ask for a diagram by name.
 
-When a planner or Agentic Architecture calls this skill, use its reader question, supporting facts or proposal, and the artifact it wants back. Honor its choice of diagram kind and whether the visual is optional or required. Ask one focused question if a missing detail blocks the answer. Stay within this question and its evidence. The caller owns the survey, design, and next decision.
+When a planner or Agent Practice Architecture calls this skill, use its reader question, supporting facts or proposal, and the artifact it wants back. Honor its choice of diagram kind and whether the visual is optional or required. Ask one focused question if a missing detail blocks the answer. Stay within this question and its evidence. The caller owns the survey, design, and next decision.
 
 | Question | What to draw |
 | --- | --- |
