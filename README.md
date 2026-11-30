@@ -54,20 +54,19 @@ Follow the [installation guide](docs/install.md) to install all three skills for
 
 ## Set up PlantUML
 
-Install mise 2026.11.10 or newer, then run these commands from the Diagramming checkout. On WSL 2, run them inside the Linux distribution where your agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
+The installed explanation skill includes PlantUML 1.2026.9 and its C4 library. Start your agent in the project where you want the diagram. The skill’s launcher reads and writes diagram files in that project.
+
+With mise 2026.11.10 or newer on PATH, the first render installs OpenJDK 21.0.13.1 and Graphviz 14.1.2 into your mise cache. Later renders can run offline. On WSL 2, install mise in the Linux distribution where the agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
+
+To try the bundled renderer yourself, run this from the checkout. The SVG appears beside the source.
 
 ```sh
-mise install
-mise exec -- just setup-plantuml --check
+plugin/skills/explain-with-plantuml/scripts/plantuml -tsvg examples/agent-conversation/photo-choice.puml
 ```
-
-Mise supplies Just, Graphviz and PlantUML, including the runtime the renderer needs. The check renders a C4 diagram and prints the path to the working renderer.
-
-To give your agent the same tools in another project, run `mise exec -- sh` from the Diagramming checkout. In that shell, change to your project and start your agent.
 
 ### Use existing tools or system packages
 
-If you manage the tools yourself, install the prerequisites below and run `just setup-plantuml` from the checkout.
+Without mise, the bundled launcher uses `java` and Graphviz’s `dot` from PATH. If you also want a `plantuml` command on PATH, run `just setup-plantuml` from the checkout.
 
 Without Just, run `plugin/skills/explain-with-plantuml/scripts/setup-plantuml` directly. The installed explanation skill also carries this script.
 
@@ -76,20 +75,16 @@ Setup reuses a working PlantUML on PATH.
 | Platform | Prerequisites |
 | --- | --- |
 | macOS with Homebrew | Run `brew install plantuml`. Homebrew includes Java and Graphviz. Then run the setup check. |
-| Ubuntu or Debian, including WSL 2 | Install `default-jre-headless`, `graphviz`, `fonts-dejavu-core`, `curl` and `ca-certificates` with apt. Run setup inside the Linux distribution. |
-| Other Linux distributions | Use the distribution's packages for Java 17 or newer, Graphviz, fonts, curl and a SHA-256 utility. |
+| Ubuntu or Debian, including WSL 2 | Install `default-jre-headless`, `graphviz` and `fonts-dejavu-core` with apt. Run setup inside the Linux distribution. |
+| Other Linux distributions | Use the distribution's packages for Java 17 or newer, Graphviz, fonts and a SHA-256 utility. |
 
-When PlantUML is missing or fails the render, setup downloads the official 1.2026.9 JAR and checks its SHA-256 before running it.
+When PlantUML is missing or fails the render, setup copies the bundled JAR and checks its SHA-256 before running it.
 
 Setup installs the launcher in `$HOME/.local/bin`. Put that directory first on the agent's PATH, for example with `export PATH="$HOME/.local/bin:$PATH"` before starting the agent.
 
 Set `PLANTUML_PREFIX` to an absolute directory to use a different prefix. Setup preserves existing launchers at the destination.
 
-Run the script with `--check` to test the renderer already on PATH. For a picture you can open, run the following from the project root. The SVG appears beside the source.
-
-```sh
-plantuml -tsvg examples/agent-conversation/photo-choice.puml
-```
+Run the setup script with `--check` to verify the renderer on PATH with a C4 diagram.
 
 [PlantUML installation guide](https://plantuml.com/starting) · [Official JAR release](https://github.com/plantuml/plantuml/releases/tag/v1.2026.9) · [Homebrew package](https://formulae.brew.sh/formula/plantuml)
 
@@ -99,7 +94,7 @@ Give the agent access to the checkout.
 
 For conversation or standalone diagrams, ask it to follow the [PlantUML explanation instructions](plugin/skills/explain-with-plantuml/SKILL.md). For document edits, use the [illustration instructions](plugin/skills/illustrate-doc/SKILL.md). For a survey, use the [scanning instructions](plugin/skills/scan-diagrams/SKILL.md).
 
-If your agent imports skills, copy the entire directory of the skill you want, including any references.
+For a manual install, copy the complete `explain-with-plantuml` skill directory, including `scripts/` and `runtime/`. To embed diagrams in documents, copy `illustrate-doc` alongside it. You can copy `scan-diagrams` on its own for surveys.
 
 ## Read the illustrated guides
 

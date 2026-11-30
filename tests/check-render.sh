@@ -3,6 +3,15 @@ set -eu
 work=$(mktemp -d "${TMPDIR:-/tmp}/diagram-render.XXXXXXXX")
 trap 'rm -rf "$work"' 0
 case $1 in
+bundle)
+	cp -R plugin/skills/explain-with-plantuml "$work/installed skill"
+	cp examples/opinionated-builds/diagrams/*.puml "$work/"
+	cd "$work"
+	"./installed skill/scripts/plantuml" -version >version.txt
+	grep -Fq "PlantUML version 1.2026.9 " version.txt
+	"./installed skill/scripts/plantuml" -failfast2 -tsvg ./*.puml
+	for source in ./*.puml; do xmllint --noout "${source%.puml}.svg"; done
+	;;
 guides)
 	for doc in examples/opinionated-builds/install.md examples/opinionated-builds/manual.md README.md; do
 		sed -n 's/^!\[.\{30,\}\](\([^)]*\.svg\))$/\1/p' "$doc" >"$work/links"

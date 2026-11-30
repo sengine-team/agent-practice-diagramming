@@ -40,8 +40,8 @@ test *ARGS:
 
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:
-    shfmt -ln posix -d scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/setup-plantuml tests/*.sh
-    shellcheck -s sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/setup-plantuml tests/*.sh
+    shfmt -ln posix -d scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shellcheck -s sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
     perl -c scripts/lib/scratch-lock.pl
 
 # Check the documentation graph.

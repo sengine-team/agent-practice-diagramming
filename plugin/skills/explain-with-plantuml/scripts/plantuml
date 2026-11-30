@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+runtime=$(CDPATH='' cd -P "$(dirname "$0")/../runtime" && pwd -P)
+if command -v mise >/dev/null; then
+	# Resolve in the installed skill while keeping the caller's directory for diagram paths.
+	if ! java=$(mise -C "$runtime" which --tool conda:openjdk java 2>/dev/null) ||
+		! dot=$(mise -C "$runtime" which --tool conda:graphviz dot 2>/dev/null); then
+		mise -C "$runtime" install conda:openjdk conda:graphviz >&2
+		java=$(mise -C "$runtime" which --tool conda:openjdk java)
+		dot=$(mise -C "$runtime" which --tool conda:graphviz dot)
+	fi
+else
+	if ! java=$(command -v java) || ! dot=$(command -v dot); then
+		echo 'The plugin includes PlantUML. Install mise, or put Java and Graphviz dot on PATH.' >&2
+		exit 1
+	fi
+fi
+export GRAPHVIZ_DOT="$dot"
+exec "$java" -Djava.awt.headless=true -jar "$runtime/plantuml.jar" "$@"

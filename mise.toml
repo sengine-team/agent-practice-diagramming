@@ -1,12 +1,8 @@
 min_version = "2026.11.10"
+include = "plugin/skills/explain-with-plantuml/runtime/mise.toml"
 
 [tools]
 just = "1.59.0"
-"conda:graphviz" = "14.1.2"
-"conda:plantuml" = { version = "1.2026.9", os = ["linux/x64", "macos"] }
 
-# conda-forge does not package PlantUML for ARM Linux.
-[tools."github:plantuml/plantuml"]
-version = "1.2026.9"
-os = ["linux/arm64"]
-asset_pattern = "native-plantuml-linux-arm64-*.zip"
+[env]
+_.path = ["plugin/skills/explain-with-plantuml/scripts"]

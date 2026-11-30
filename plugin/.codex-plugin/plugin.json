@@ -1,6 +1,6 @@
 {
   "name": "diagramming",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Use PlantUML in conversations with people and builders, create visual documentation, illustrate passages, or survey a repository.",
   "skills": "./skills/"
 }

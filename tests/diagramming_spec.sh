@@ -4,6 +4,10 @@ It 'renders guide and conversation images with the shipped labels'
 When run script tests/check-render.sh guides
 The status should be success
 End
+It 'renders relative inputs with a standalone copy of the installed skill'
+When run script tests/check-render.sh bundle
+The status should be success
+End
 It 'renders the four PlantUML notation examples'
 When run script tests/check-render.sh notation
 The status should be success
