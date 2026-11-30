@@ -63,51 +63,21 @@ To list the libraries and versions inside this JAR, run `plugin/skills/explain-w
 
 Give `illustrate-doc` a document and a reader’s question. It checks the answer against its sources and embeds the rendered diagram beside the relevant passage with a text alternative.
 
-> Use illustrate-doc on examples/agentic-builds/manual.md. When does Antigravity deliver the pytest reminder to the model?
+> Use illustrate-doc on examples/field-notes/manual.md. When does an editor see the import summary?
 
 For a repository-wide survey, ask for `scan-diagrams`. It returns candidate passages and reader questions.
 
 ## Install for your agent
 
-Follow the [installation guide](docs/install.md) to install all three skills for Claude Code, Codex, Grok, or Antigravity. It includes the command for each host and a prompt to try in a fresh session.
+Follow the [getting-started guide](docs/install.md) to install all three skills for Claude Code, Codex, Grok, or Antigravity on Linux, macOS, or Windows with WSL 2. It includes install commands and a first-use prompt for each skill.
 
 ## Set up PlantUML
 
-The installed explanation skill includes PlantUML 1.2026.9 and its standard library. Start your agent in the project where you want the diagram. The skill’s launcher reads and writes diagram files in that project.
-
-With mise 2026.11.10 or newer on PATH, the first render installs OpenJDK 21.0.13.1 and Graphviz 14.1.2 in your mise cache if needed. The shipped examples run offline once those tools are cached.
-
-On WSL 2, install mise in the Linux distribution where the agent runs. [Install mise](https://mise.jdx.dev/getting-started.html)
-
-To try the bundled renderer yourself, run this from the checkout. The SVG appears beside the source.
-
-```sh
-plugin/skills/explain-with-plantuml/scripts/plantuml -tsvg examples/agent-conversation/photo-choice.puml
-```
+The explanation skill includes PlantUML 1.2026.9 and its standard library. Follow the [renderer setup and first render](docs/install.md#choose-your-renderer-tools) to use the bundled launcher with mise or system packages.
 
 ### Use existing tools or system packages
 
-Without mise, the bundled launcher uses `java` and Graphviz’s `dot` from PATH. If you also want a `plantuml` command on PATH, run `just setup-plantuml` from the checkout.
-
-Without Just, run `plugin/skills/explain-with-plantuml/scripts/setup-plantuml` directly. The installed explanation skill also carries this script.
-
-Setup reuses a working PlantUML on PATH.
-
-| Platform | Prerequisites |
-| --- | --- |
-| macOS with Homebrew | Run `brew install plantuml`. Homebrew includes Java and Graphviz. Then run the setup check. |
-| Ubuntu or Debian, including WSL 2 | Install `default-jre-headless`, `graphviz` and `fonts-dejavu-core` with apt. Run setup inside the Linux distribution. |
-| Other Linux distributions | Use the distribution's packages for Java 17 or newer, Graphviz, fonts and a SHA-256 utility. |
-
-If setup needs a new launcher, it verifies the bundled JAR’s SHA-256 and installs a copy. If the destination already holds a broken launcher, setup asks you to repair it or choose another prefix.
-
-The default launcher directory is `$HOME/.local/bin`. Put that directory first on the agent's PATH, for example with `export PATH="$HOME/.local/bin:$PATH"` before starting the agent.
-
-Set `PLANTUML_PREFIX` to an absolute directory to use a different prefix. Setup preserves existing launchers at the destination.
-
-Run the setup script with `--check` to verify the renderer on PATH with a C4 diagram.
-
-[PlantUML installation guide](https://plantuml.com/starting) · [Official JAR release](https://github.com/plantuml/plantuml/releases/tag/v1.2026.9) · [Homebrew package](https://formulae.brew.sh/formula/plantuml)
+Follow the [system package instructions](docs/install.md#use-java-and-graphviz-from-system-packages) to use Java 17 or newer and Graphviz. For a standalone render on Windows, see [the native PowerShell commands](docs/install.md#render-a-diagram-in-native-powershell).
 
 ## Use another agent
 
@@ -119,10 +89,10 @@ For a manual install, copy the complete `explain-with-plantuml` skill directory,
 
 ## Read the illustrated guides
 
-The pilots use excerpts from [Agentic Builds at revision 8463da9](https://github.com/sengine-team/agentic-builds/tree/8463da9ab10e9df6aa48a94cb5c51c35d7eb1cb9). Each editable diagram identifies its upstream evidence.
+These examples use a fictional Field Notes extension. Each guide gives the facts behind its diagram.
 
-- The [Agentic Builds install example](examples/agentic-builds/install.md) traces four hosts to two installation routes. Its decision flow follows the upstream install recipe.
-- The [hook manual](examples/agentic-builds/manual.md) follows a reminder across two Antigravity events. Its sequence follows the hook registration and the code that saves and delivers the reminder.
+- The [installation example](examples/field-notes/install.md) uses a decision diagram to show how users choose between a catalog and a local folder.
+- The [import guide](examples/field-notes/manual.md) uses a sequence diagram to show when an editor sees a saved import summary.
 
 ## Run the repository checks
 
@@ -134,13 +104,15 @@ mise -E dev exec -- sh
 just test
 ```
 
-The suite renders the conversation diagrams, document pilots, architecture examples and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
+The suite renders the conversation diagrams, illustrated guides, architecture examples and four notation examples. It also checks the installation manifests and exercises scratch cleanup.
 
 Use `just test --filter 'scratch cleanup' tests` for one case.
 
 The recipes and tests use POSIX `sh`.
 
-The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. Add DocGraph and the `sprawl` command from Agentic Sprawl v0.1.0 to PATH, then run `just ci` or `just check` in the same shell for the full gate.
+The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. With those tools, you can run `just test` and `just lint`. Add DocGraph to PATH for `just docs`.
+
+The full check, `just ci` or `just check`, also requires the `sprawl` command from Agentic Sprawl v0.1.0.
 
 Set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
 
@@ -151,3 +123,11 @@ With no scratch setting, tests use the ordinary temporary directory and cleanup 
 Scratch uses Perl’s kernel file lock and the BSD/GNU `find -xdev -depth -delete` operation to keep cleanup on the run’s filesystem.
 
 See the [agent instructions](AGENTS.md), [writing style](docs/process/writing-style.md) and [issue guide](docs/issues/README.md) for repository conventions.
+
+## License
+
+The original agentic-diagramming code, skills, and documentation are licensed under the [Apache License 2.0](LICENSE). The standalone plugin includes a [copy of that license](plugin/LICENSE).
+
+The bundled PlantUML JAR is the upstream MIT build. The plugin includes its [license](plugin/skills/explain-with-plantuml/runtime/LICENSE-PlantUML) and [source record](plugin/skills/explain-with-plantuml/runtime/SOURCE).
+
+PlantUML's bundled libraries and icons retain their own terms.

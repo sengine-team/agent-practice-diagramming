@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-install.XXXXXXXX")
+trap 'rm -rf "$work"' 0
+mkdir "$work/tools"
+for tool in cat chmod cmp cp dirname dot grep java ln mkdir mktemp mv rm; do
+	executable=$(command -v "$tool")
+	if [ "$executable" = "$tool" ]; then
+		# BusyBox can select an applet before resolving an executable on PATH.
+		executable=$(which "$tool")
+	fi
+	ln -s "$executable" "$work/tools/$tool"
+done
+if command -v sha256sum >/dev/null; then
+	ln -s "$(command -v sha256sum)" "$work/tools/sha256sum"
+else
+	ln -s "$(command -v shasum)" "$work/tools/shasum"
+fi
+test_shell=$(command -v "${TEST_SHELL:-sh}")
+skill=plugin/skills/explain-with-plantuml
+export PLANTUML_PREFIX="$work/install prefix"
+export PATH="$work/tools"
+install_dir=$PLANTUML_PREFIX/share/agentic-diagramming
+notice=$install_dir/LICENSE-PlantUML
+
+"$test_shell" "$skill/scripts/setup-plantuml"
+for license in LICENSE-PlantUML LICENSE-Brotli LICENSE-OpenIconic LICENSE-Graphviz LICENSE-ditaa LICENSE-ditaa-GPL LICENSE-Zopfli; do
+	cmp "$skill/runtime/$license" "$install_dir/$license"
+done
+cmp "$skill/runtime/plantuml.jar" "$install_dir/plantuml-mit-1.2026.9.jar"
+rm "$notice"
+"$test_shell" "$skill/scripts/setup-plantuml"
+cmp "$skill/runtime/LICENSE-PlantUML" "$notice"
+
+export PATH="$PLANTUML_PREFIX/bin:$PATH"
+rm "$notice"
+"$test_shell" "$skill/scripts/setup-plantuml" --check
+[ ! -e "$notice" ]
+"$test_shell" "$skill/scripts/setup-plantuml"
+cmp "$skill/runtime/LICENSE-PlantUML" "$notice"

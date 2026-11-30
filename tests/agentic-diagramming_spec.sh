@@ -21,6 +21,15 @@ When run script plugin/skills/explain-with-plantuml/scripts/setup-plantuml --che
 The status should be success
 The stdout should include 'Verified'
 End
+It 'installs runtime notices beside the JAR and restores them on rerun'
+When run script tests/check-setup.sh
+The status should be success
+The stdout should include 'Verified'
+End
+It 'uses mise by default and supports system tools with or without mise'
+When run script tests/check-runtime.sh
+The status should be success
+End
 It 'ensures scratch cleanup preserves active runs and unrelated files'
 When run script tests/check-scratch.sh
 The status should be success

@@ -1,0 +1,21 @@
+@startuml
+' Source: ../manual.md describes this fictional extension.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+hide footbox
+title When do you see the import summary?
+actor Reader
+participant "Import worker" as worker
+database Notebook as notebook
+participant Editor as editor
+group Import finishes
+worker -> notebook : Save counts of added and skipped notes
+end
+group Next time you open that notebook
+Reader -> editor : Open notebook
+editor -> notebook : Read saved summary
+notebook --> editor : Return both counts
+editor --> Reader : Show counts in the sidebar
+end
+@enduml

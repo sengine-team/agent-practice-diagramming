@@ -5,7 +5,7 @@ trap 'rm -rf "$work"' 0
 case $1 in
 bundle)
 	cp -R plugin/skills/explain-with-plantuml "$work/installed skill"
-	cp examples/agentic-builds/diagrams/*.puml "$work/installed skill/examples/"*.puml "$work/"
+	cp examples/field-notes/diagrams/*.puml "$work/installed skill/examples/"*.puml "$work/"
 	cd "$work"
 	"./installed skill/scripts/plantuml" -version >version.txt
 	grep -Fq "PlantUML version 1.2026.9 " version.txt
@@ -13,7 +13,7 @@ bundle)
 	for source in ./*.puml; do xmllint --noout "${source%.puml}.svg"; done
 	;;
 guides)
-	for doc in examples/agentic-builds/install.md examples/agentic-builds/manual.md README.md; do
+	for doc in examples/field-notes/install.md examples/field-notes/manual.md README.md; do
 		sed -n 's/^!\[.\{30,\}\](\([^)]*\.svg\))$/\1/p' "$doc" >"$work/links"
 		case $doc in
 		README.md) expected=4 ;;

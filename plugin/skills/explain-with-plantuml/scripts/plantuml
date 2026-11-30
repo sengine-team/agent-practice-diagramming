@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 runtime=$(CDPATH='' cd -P "$(dirname "$0")/../runtime" && pwd -P)
-if command -v mise >/dev/null; then
+if [ "${AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS:-}" != 1 ] && command -v mise >/dev/null; then
 	# Resolve in the installed skill while keeping the caller's directory for diagram paths.
 	if ! java=$(mise -C "$runtime" which --tool conda:openjdk java 2>/dev/null) ||
 		! dot=$(mise -C "$runtime" which --tool conda:graphviz dot 2>/dev/null); then
@@ -11,7 +11,7 @@ if command -v mise >/dev/null; then
 	fi
 else
 	if ! java=$(command -v java) || ! dot=$(command -v dot); then
-		echo 'The plugin includes PlantUML. Install mise, or put Java and Graphviz dot on PATH.' >&2
+		echo 'Put Java and Graphviz dot on PATH, or use mise with AGENTIC_DIAGRAMMING_USE_SYSTEM_TOOLS unset.' >&2
 		exit 1
 	fi
 fi

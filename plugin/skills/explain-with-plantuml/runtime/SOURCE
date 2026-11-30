@@ -1,3 +1,22 @@
 PlantUML 1.2026.9, upstream MIT distribution, unmodified.
 https://github.com/plantuml/plantuml/releases/download/v1.2026.9/plantuml-mit-1.2026.9.jar
 SHA-256  835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
+
+PlantUML MIT notice:
+https://github.com/plantuml/plantuml/blob/v1.2026.9/license-variants/plantuml-mit/mit-license.txt
+
+Open Iconic 1.1.1 SVGs (MIT):
+https://github.com/iconic/open-iconic/blob/1.1.1/ICON-LICENSE
+
+Brotli Java decoder (MIT):
+https://github.com/google/brotli/blob/master/LICENSE
+
+Embedded Windows Graphviz (EPL-1.0), license extracted from graphviz.dat:
+https://github.com/plantuml/graphviz-distributions/blob/main/graphviz_lite_2.44.1_win32.zip
+
+ditaa classes (LGPL-3.0-or-later in the upstream source headers):
+https://github.com/plantuml/plantuml/releases/download/v1.2026.9/plantuml-mit-1.2026.9-sources.jar
+https://github.com/stathissideris/ditaa/blob/master/LICENSE
+
+Zopfli Java port (Apache-2.0 in the upstream source headers):
+https://github.com/plantuml/plantuml/blob/v1.2026.9/src/main/java/net/sourceforge/plantuml/zopfli/Zopfli.java

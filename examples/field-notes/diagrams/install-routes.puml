@@ -1,0 +1,17 @@
+@startuml
+' Source: ../install.md describes this fictional extension.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+title How do you install Field Notes?
+start
+if (Which version do you need?) then (Released version)
+  :Open the extension catalog;
+  :Select Field Notes and choose Install;
+else (Team build)
+  :Unzip the bundle;
+  :Select the folder in Load from Folder;
+endif
+:Check the version in the extension list;
+stop
+@enduml
