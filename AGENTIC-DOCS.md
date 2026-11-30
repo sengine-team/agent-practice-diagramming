@@ -32,14 +32,14 @@ build failure; check `agentic-docs status`.
 Keep tool output compact; load full bodies only when the decision or edit needs
 them. Default ladder:
 
-1. `agentic_docs_search(limit=3, view="compact")` — one targeted query; read
+1. `agentic_docs_search(query=…, limit=3, view="compact")` — one targeted query; read
    path/title/status/score/caution before any body. `limit=3` is the shared
    default; widen only for inherently broad sweeps.
-2. `agentic_docs_show(body_mode="agent_index+headings")` — orient on the Agent Index and
+2. `agentic_docs_show(path=…, body_mode="agent_index+headings")` — orient on the Agent Index and
    section map with no prose body.
-3. `agentic_docs_show(body_mode="section", heading=..., max_chars=4000)` — one named
+3. `agentic_docs_show(path=…, body_mode="section", heading=..., max_chars=4000)` — one named
    section under a char cap (or `rg -n` / `sed -n` once the file is known).
-4. `agentic_docs_show(body_mode="full")` only when sectioned context is insufficient.
+4. `agentic_docs_show(path=…, body_mode="full")` only when sectioned context is insufficient.
 
 Reindex same-turn after editing indexed docs. Follow the project guidance in [AGENTS.md](AGENTS.md).
 
@@ -66,23 +66,31 @@ This checkout has no separate context or decision documents.
 
 ## Workflow skill routing
 
-- Use `doc-retirer` for retirement, deletion, tombstones, supersession, and
-  "what do we keep" decisions. For implemented specs, use its kind=spec profile.
-- Use `doc-cleanup` only for mechanical cleanup: formatting, metadata
-  normalization, generated detritus, empty folders, or exact duplicates.
-- After `doc-cleanup` (and after `context-curator` when both run), ask the
-  user a multiple-choice question about any retirement candidates the pass
-  found: retire all listed, choose which, or skip for now. Run `doc-retirer`
-  only on their answer. See its "Retirement offer after cleanup" section.
-- After any Superpowers verification step: run doc-retirer if a spec was
-  implemented and the user agrees, then context-curator, then
-  `agentic-docs check --strict`, then emit a postflight manifest.
+Use Agentic Docs 0.14 or later. Its CLI reads `agentic-docs.toml` and works
+when the host does not expose the `agentic_docs_*` MCP tools. The
+`agentic-docs` plugin provides the workflow skills below.
+
+- Use `agentic-docs:doc-retirer` for retirement, deletion, tombstones,
+  supersession, and decisions about which documents to keep. Use the `spec`
+  profile for implemented specs. If the skill is unavailable, review
+  candidates with `agentic-docs doc-retirer plan --repo .`.
+- Use `agentic-docs:doc-cleanup` for mechanical cleanup such as formatting,
+  metadata normalization, generated detritus, empty folders, and exact
+  duplicates. Preview cleanup with `agentic-docs cleanup --repo .`.
+- After cleanup and any context curation, ask the user whether to retire all
+  candidates, choose specific candidates, or skip retirement. Apply the
+  user's choice through `agentic-docs:doc-retirer`. See the cleanup skill's
+  "Retirement offer after cleanup" section.
+- After Superpowers verification, use `agentic-docs:doc-retirer` if a spec was
+  implemented and the user agrees to retire it. Update any authored context
+  the project maintains, using `agentic-docs:context-curator` when available.
+  Run `agentic-docs check --strict` and emit a postflight manifest.
 
 ## Write-safety rules
 
 - Preserve user changes. Never move or delete files you did not author this
   session without a git-clean check first.
-- doc-retirer must run in an isolated worktree for write retirements.
+- Run retirement writes in an isolated worktree.
 - Invoke required Superpowers skills before task actions.
 - Never promote raw agent memory to instruction without evidence.
 - Every write must pass `agentic-docs check --strict` and reindex before it is
