@@ -140,7 +140,7 @@ Use `just test --filter 'scratch cleanup' tests` for one case.
 
 The recipes and tests use POSIX `sh`.
 
-The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. Add DocGraph and Sprawl to PATH, then run `just ci` or `just check` in the same shell for the full gate.
+The dev environment adds ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt and ShellCheck. Add DocGraph and the `sprawl` command from Agentic Sprawl v0.1.0 to PATH, then run `just ci` or `just check` in the same shell for the full gate.
 
 Set `BUILD_SCRATCH_ROOT` to an existing writable directory in an ignored `.env.just` to run tests there. Each run holds a lock on its own directory.
 
