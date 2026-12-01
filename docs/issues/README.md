@@ -50,10 +50,9 @@ than in per-machine harness memory.
 - **Stage + reindex:** under `mode = "git"` a new doc is invisible until
   `git add`ed; stage it, then `agent-practice-docs reindex` and `agent-practice-docs check --strict` the
   same turn (a new `dangling` blocks completion).
-- **Template:** copy `TEMPLATE.md` in this folder. It is index-excluded (a
-  top-of-file `<!-- agent-practice-docs: ignore -->` marker), so **do not markdown-link to
-  it** from a governed doc — the link would dangle. Refer to it by path / inline
-  code.
+- **Template:** copy `TEMPLATE.md` in this folder. The file has an
+  `<!-- agent-practice-docs: ignore -->` marker and is excluded in `agent-practice-docs.toml`.
+  Refer to it by path in inline code so the graph has no dangling link.
 
 ## Recommended structure
 

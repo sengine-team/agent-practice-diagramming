@@ -52,7 +52,7 @@ legacy-unverified; require human-verified status.
 
 ## Project documents
 
-The [README](README.md) covers the skills, examples and test commands. The [installation guide](docs/install.md) lists each host’s install route. Record bugs in the [issue index](docs/issues/README.md).
+The [README](README.md) introduces the plugin and its companion tools. The [installation guide](docs/install.md) covers each host, the [usage guide](docs/usage.md) has examples, and the [contributor guide](docs/contributing.md) lists the checks. Record bugs in the [issue index](docs/issues/README.md).
 
 This checkout has no separate context or decision documents.
 

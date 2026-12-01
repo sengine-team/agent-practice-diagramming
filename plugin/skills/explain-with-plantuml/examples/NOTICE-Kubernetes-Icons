@@ -1,5 +1,5 @@
 kubernetes.svg renders the pod and service sprites from Kubernetes-PlantUML.
-See LICENSE-Kubernetes-PlantUML for that project's MIT notice.
+See ../runtime/LICENSE-Kubernetes-PlantUML for that project's MIT notice.
 
 The sprites are based on the Kubernetes Icons Set. The original icon set
 is available under either Apache-2.0 or CC-BY-4.0.

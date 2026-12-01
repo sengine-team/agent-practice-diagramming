@@ -24,14 +24,19 @@ export PATH="$work/tools"
 install_dir=$PLANTUML_PREFIX/share/agent-practice-diagramming
 notice=$install_dir/LICENSE-PlantUML
 
+# The restricted PATH has Java and dot but no standalone plantuml.
+AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 "$test_shell" "$skill/scripts/setup-plantuml" --check-bundled
+[ ! -e "$PLANTUML_PREFIX" ]
+
 "$test_shell" "$skill/scripts/setup-plantuml"
-for license in LICENSE-PlantUML LICENSE-Brotli LICENSE-OpenIconic LICENSE-Graphviz LICENSE-ditaa LICENSE-ditaa-GPL LICENSE-Zopfli; do
-	cmp "$skill/runtime/$license" "$install_dir/$license"
+for record in "$skill/runtime"/LICENSE-* "$skill/runtime"/NOTICE-* "$skill/runtime"/SOURCE; do
+	cmp "$record" "$install_dir/${record##*/}"
 done
 cmp "$skill/runtime/plantuml.jar" "$install_dir/plantuml-mit-1.2026.9.jar"
-rm "$notice"
+rm "$notice" "$install_dir/SOURCE"
 "$test_shell" "$skill/scripts/setup-plantuml"
 cmp "$skill/runtime/LICENSE-PlantUML" "$notice"
+cmp "$skill/runtime/SOURCE" "$install_dir/SOURCE"
 
 export PATH="$PLANTUML_PREFIX/bin:$PATH"
 rm "$notice"

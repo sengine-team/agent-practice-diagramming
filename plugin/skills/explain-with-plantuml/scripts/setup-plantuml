@@ -7,29 +7,13 @@ fail() {
 }
 
 case $#:${1-} in
-0: | 1:--check) ;;
+0: | 1:--check | 1:--check-bundled) ;;
 *)
-	echo 'usage: setup-plantuml [--check]' >&2
+	echo 'usage: setup-plantuml [--check | --check-bundled]' >&2
 	exit 2
 	;;
 esac
 
-version=1.2026.9
-sha256=835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
-prefix=${PLANTUML_PREFIX:-"$HOME/.local"}
-case $prefix in
-/*) ;;
-*)
-	echo 'PLANTUML_PREFIX must be an absolute directory.' >&2
-	exit 2
-	;;
-esac
-bin=$prefix/bin
-install_dir=$prefix/share/agent-practice-diagramming
-jar=$install_dir/plantuml-mit-$version.jar
-runtime=$(dirname "$0")
-runtime=$runtime/../runtime
-command -v dot >/dev/null || fail 'Install Graphviz and put dot on PATH.'
 work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-setup.XXXXXXXX")
 jar_tmp=''
 notice_tmp=''
@@ -57,6 +41,28 @@ probe() {
 	"$@" -failfast2 -tsvg "$work/probe.puml" &&
 		grep -q '<svg' "$work/probe.svg" && grep -q '>Renders<' "$work/probe.svg"
 }
+if [ "${1-}" = --check-bundled ]; then
+	launcher=$(dirname "$0")/plantuml
+	probe "$launcher" || fail 'The bundled launcher failed the C4 render.'
+	printf 'Verified C4 rendering with %s\n' "$launcher"
+	exit 0
+fi
+version=1.2026.9
+sha256=835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
+prefix=${PLANTUML_PREFIX:-"$HOME/.local"}
+case $prefix in
+/*) ;;
+*)
+	echo 'PLANTUML_PREFIX must be an absolute directory.' >&2
+	exit 2
+	;;
+esac
+bin=$prefix/bin
+install_dir=$prefix/share/agent-practice-diagramming
+jar=$install_dir/plantuml-mit-$version.jar
+runtime=$(dirname "$0")
+runtime=$runtime/../runtime
+command -v dot >/dev/null || fail 'Install Graphviz and put dot on PATH.'
 verify_jar() {
 	if command -v sha256sum >/dev/null; then
 		hash=$(sha256sum <"$1") || return 1
@@ -77,7 +83,7 @@ EOF_LAUNCH
 }
 install_notices() {
 	[ -s "$runtime/LICENSE-PlantUML" ] || fail 'The bundled PlantUML MIT notice is missing.'
-	for source_notice in "$runtime"/LICENSE-*; do
+	for source_notice in "$runtime"/LICENSE-* "$runtime"/NOTICE-* "$runtime/SOURCE"; do
 		notice=$install_dir/${source_notice##*/}
 		if cmp -s "$source_notice" "$notice"; then
 			continue

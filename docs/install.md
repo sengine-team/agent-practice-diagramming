@@ -110,7 +110,7 @@ dot -V
 export AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1
 ```
 
-To use the install recipes with system tools, install Just through your package manager or use its official install instructions. On macOS, run `brew install just`. You can also use the direct host commands below. [Just installation](https://github.com/casey/just#installation)
+The shell installer also works with system tools. If you prefer the Just recipes, install Just through your package manager. On macOS, run `brew install just`. [Just installation](https://github.com/casey/just#installation)
 
 ## Check your first diagram
 
@@ -127,18 +127,20 @@ Open the SVG at the printed path. It should show that copying keeps the original
 
 ## Install the plugin
 
-From the checkout root, run the Just recipe for your agent or use the matching direct commands. Use the same shell that has your agent’s CLI on PATH.
+From the checkout root, run the shell installer for your agent. It uses the agent’s CLI on PATH and works with either renderer setup above. You can also use the corresponding Just recipe.
 
-| Agent | With Just |
-| --- | --- |
-| Claude Code | `just install claude` |
-| Codex | `just install codex` |
-| Grok | `just install grok` |
-| Antigravity | `just install agy` |
+| Agent | Shell installer | With Just |
+| --- | --- | --- |
+| Claude Code | `sh install.sh claude` | `just install claude` |
+| Codex | `sh install.sh codex` | `just install codex` |
+| Grok | `sh install.sh grok` | `just install grok` |
+| Antigravity | `sh install.sh agy` | `just install agy` |
 
 If mise supplies Just, run the recipe through mise. For example, use `mise exec -- just install codex`.
 
 ### Direct commands without Just
+
+To invoke the host CLI yourself, run the matching commands from the checkout root.
 
 For Claude Code, install from the checkout’s marketplace.
 
@@ -153,6 +155,8 @@ codex plugin marketplace add "$PWD" &&
 codex plugin add agent-practice-diagramming@agent-practice-diagramming-local
 ```
 
+If marketplace registration fails, the Codex installer returns that command’s exit status and skips the plugin add. Check the registration error first.
+
 For Grok, install the plugin directory and grant it trust.
 
 ```sh
@@ -165,14 +169,14 @@ For Antigravity, use the command in the Just recipe.
 agy plugin install "$PWD/plugin"
 ```
 
-For other agents, follow the [instructions for using the skills directly](../README.md#use-another-agent). After verifying the new installation, remove any previous registration for this plugin through your host’s plugin manager.
+For other agents, follow the [instructions for using the skills directly](usage.md#use-the-skills-directly). After verifying the new installation, remove any previous registration for this plugin through your host’s plugin manager.
 
 ## Try all three skills
 
 Start a fresh agent session from the same environment. For the file-based prompts, use a checkout where your agent can read the examples and where you can review edits.
 
 - **Explain a choice.** “Use explain-with-plantuml to show what happens if I copy a photo to an album or move it there. Show both outcomes before changing any photos.” The reply should show the diagram and link to its editable source.
-- **Illustrate a passage.** “Use illustrate-doc on examples/field-notes/manual.md. When does the editor show the saved import summary? Embed a diagram with alt text next to the paragraph that answers the question.” Check that the image and its editable source sit beside the relevant text.
+- **Illustrate a passage.** Follow the [practice exercise](usage.md#put-a-picture-beside-a-passage) to start with a text-only manual. Verify that the new image and source links open and that the alt text answers when the counts appear.
 - **Survey a repository.** “Use scan-diagrams on this checkout. Suggest three places where diagrams would answer a reader’s question. Give the file, passage, question and diagram type for each.” Check that the suggestions point to specific passages.
 
 ## Render a diagram in native PowerShell

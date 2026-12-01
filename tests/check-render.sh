@@ -13,10 +13,10 @@ bundle)
 	for source in ./*.puml; do xmllint --noout "${source%.puml}.svg"; done
 	;;
 guides)
-	for doc in examples/field-notes/install.md examples/field-notes/manual.md README.md; do
+	for doc in README.md docs/usage.md examples/field-notes/install.md examples/field-notes/manual.md; do
 		sed -n 's/^!\[.\{30,\}\](\([^)]*\.svg\))$/\1/p' "$doc" >"$work/links"
 		case $doc in
-		README.md) expected=4 ;;
+		docs/usage.md) expected=3 ;;
 		*) expected=1 ;;
 		esac
 		[ "$(wc -l <"$work/links")" -eq "$expected" ]

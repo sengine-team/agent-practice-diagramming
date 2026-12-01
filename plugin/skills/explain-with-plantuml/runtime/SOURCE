@@ -2,8 +2,16 @@ PlantUML 1.2026.9, upstream MIT distribution, unmodified.
 https://github.com/plantuml/plantuml/releases/download/v1.2026.9/plantuml-mit-1.2026.9.jar
 SHA-256  835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
 
+Source archive for this build:
+https://github.com/plantuml/plantuml/releases/download/v1.2026.9/plantuml-mit-1.2026.9-sources.jar
+SHA-256  2043736d1798469fb8e85e74b7620bcfb546b2aef29bd0db3fb43f24b8779365
+
 PlantUML MIT notice:
 https://github.com/plantuml/plantuml/blob/v1.2026.9/license-variants/plantuml-mit/mit-license.txt
+
+ASCIIMathML Java port (third-party MIT notice):
+LICENSE-ASCIIMathML reproduces the notice in
+net/sourceforge/plantuml/math/ASCIIMathTeXImg.java in the source archive above.
 
 Open Iconic 1.1.1 SVGs (MIT):
 https://github.com/iconic/open-iconic/blob/1.1.1/ICON-LICENSE
@@ -11,12 +19,106 @@ https://github.com/iconic/open-iconic/blob/1.1.1/ICON-LICENSE
 Brotli Java decoder (MIT):
 https://github.com/google/brotli/blob/master/LICENSE
 
-Embedded Windows Graphviz (EPL-1.0), license extracted from graphviz.dat:
-https://github.com/plantuml/graphviz-distributions/blob/main/graphviz_lite_2.44.1_win32.zip
+Embedded Windows Graphviz 2.44.1 (EPL-1.0), license extracted from graphviz.dat:
+https://github.com/plantuml/graphviz-distributions/blob/06268fe9e4cec7238f47f0eadbaab3ec16f82146/graphviz_lite_2.44.1_win32.zip
+The embedded dot.exe and all nine DLLs match the official Graphviz 2.44.1
+CMake Win32 release installer byte for byte:
+https://www2.graphviz.org/Packages/stable/windows/10/cmake/Release/Win32/graphviz-install-2.44.1-win32.exe
+SHA-256  ef16b9d616ebee92841a758d45c87ba1d15898daca4be01eb5211e7702a9a5e1
+Corresponding Graphviz release source and CMake Win32 Release build job:
+https://gitlab.com/graphviz/graphviz/-/archive/2.44.1/graphviz-2.44.1.tar.gz
+https://gitlab.com/graphviz/graphviz/-/blob/2.44.1/.gitlab-ci.yml
+The source tree records the Windows build utilities and dependency
+revisions as submodules. The embedded config6 includes five extra comment
+lines compared with the Graphviz Lite archive.
+
+Expat 2.1.0 (MIT), version reported by expat.dll in graphviz.dat:
+https://github.com/libexpat/libexpat/blob/R_2_1_0/expat/COPYING
+
+Microsoft Visual C++ runtime 14.24.28127.4 (vcruntime140.dll in graphviz.dat):
+https://learn.microsoft.com/en-us/visualstudio/releases/2019/redistribution
+https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+The binary matches the copy in the official Graphviz installer. Microsoft
+conditions redistribution on the applicable Visual Studio license terms.
+Permission to redistribute this copy in this project remains unverified.
 
 ditaa classes (LGPL-3.0-or-later in the upstream source headers):
-https://github.com/plantuml/plantuml/releases/download/v1.2026.9/plantuml-mit-1.2026.9-sources.jar
+See org/stathissideris/ascii2image/ in the source archive above.
 https://github.com/stathissideris/ditaa/blob/master/LICENSE
+To replace ditaa in a copy of the combined JAR, put the two verified archives
+in an empty directory as plantuml.jar and plantuml-sources.jar. Run the
+following from that directory with JDK 17 or newer. Edit the extracted ditaa
+sources after extraction to make your own changes before recompiling.
+
+  jar xf plantuml-sources.jar org/stathissideris/
+  find org/stathissideris -name '*.java' -print > ditaa-sources.txt
+  javac --release 11 -cp plantuml.jar -d ditaa-classes @ditaa-sources.txt
+  cp plantuml.jar plantuml-with-rebuilt-ditaa.jar
+  jar uf plantuml-with-rebuilt-ditaa.jar -C ditaa-classes org/stathissideris
+  java -jar plantuml-with-rebuilt-ditaa.jar -version
 
 Zopfli Java port (Apache-2.0 in the upstream source headers):
 https://github.com/plantuml/plantuml/blob/v1.2026.9/src/main/java/net/sourceforge/plantuml/zopfli/Zopfli.java
+
+C4-PlantUML 2.14.0 (MIT), reported as c4 by the bundled standard library:
+https://github.com/plantuml-stdlib/C4-PlantUML/blob/v2.14.0/LICENSE
+
+Kubernetes-PlantUML (MIT), reported as k8s by the bundled standard library:
+https://github.com/dcasati/kubernetes-PlantUML/blob/4c0d21ed1655442c6b75205427abf78ea1a9bec8/LICENSE
+Its sprites are based on the Kubernetes Icons Set, offered under Apache-2.0
+or CC-BY-4.0:
+https://github.com/kubernetes/community/tree/master/icons
+
+AWS Icons for PlantUML, reported as awslib, awslib10, awslib14, and awslib20:
+Tags v10.0, v14.0, and v20.0 publish identical notices for code (MIT) and
+icons (CC-BY-ND-2.0). The NoDerivatives terms apply to the artwork.
+Artwork: AWS Architecture Icons, Amazon Web Services.
+https://aws.amazon.com/architecture/icons/
+https://creativecommons.org/licenses/by-nd/2.0/
+https://github.com/awslabs/aws-icons-for-plantuml/blob/v20.0/README.md#license-summary
+https://github.com/awslabs/aws-icons-for-plantuml/blob/v20.0/LICENSE-CODE
+https://github.com/awslabs/aws-icons-for-plantuml/blob/v20.0/LICENSE
+
+Legacy AWS-PlantUML (MIT project notice), reported as aws:
+https://github.com/milo-minderbinder/AWS-PlantUML/blob/18.2.22/LICENSE
+
+PlantUML Icons for GCP 6.0 (gcp):
+Tag v6.0 publishes the same two notices as AWS Icons for PlantUML. Its
+readme describes AWS icons, so those notices leave the rights for the Google
+Cloud artwork in the gcp pack unverified.
+https://github.com/Crashedmind/PlantUML-icons-GCP/tree/v6.0
+https://cloud.google.com/icons
+
+Azure-PlantUML 2.2 (MIT project notice):
+https://github.com/plantuml-stdlib/Azure-PlantUML/blob/v2.2/LICENSE
+The pack draws on Microsoft Azure icons. Microsoft's current terms limit
+copying and distribution to diagrams, training materials, or documentation
+unless Microsoft gives explicit permission. The rights for the older embedded
+icons and redistribution as a pack remain unverified.
+https://github.com/plantuml-stdlib/Azure-PlantUML/tree/v2.2
+https://learn.microsoft.com/en-us/azure/architecture/icons/#icon-terms
+
+Other upstream pack notices:
+Archimate-PlantUML 3.2.2 (MIT):
+https://github.com/plantuml-stdlib/Archimate-PlantUML/blob/v3.2.2/LICENSE
+PlantUML Office 1.0.0 (MIT):
+https://github.com/Roemer/plantuml-office/blob/1.0.0/LICENSE
+Gilbarbara PlantUML Sprites 1.1 (MIT):
+https://github.com/plantuml-stdlib/gilbarbara-plantuml-sprites/blob/v1.1/LICENSE
+The logo pack identifies its images as trademarks of their respective owners.
+https://github.com/plantuml-stdlib/gilbarbara-plantuml-sprites/tree/v1.1#note
+Bootstrap Icons 1.12.1 and 1.13.1 (matching MIT notices):
+https://github.com/twbs/icons/blob/v1.12.1/LICENSE
+https://github.com/twbs/icons/blob/v1.13.1/LICENSE
+EIP-PlantUML 1.0.0 (MIT project notice):
+https://github.com/plantuml-stdlib/EIP-PlantUML/blob/v1.0.0/LICENSE
+PlantUML Icon Font Sprites 3.0.0 (MIT project notice):
+https://github.com/tupadr3/plantuml-icon-font-sprites/blob/v3.0.0/LICENSE.md
+MaterialDesign-SVG 7.4.47 (material7 and material7.4.47):
+https://github.com/Templarian/MaterialDesign-SVG/blob/v7.4.47/LICENSE
+The upstream notice covers Apache-2.0 icons and identifies separately
+licensed icons as exceptions. See LICENSE-Apache-2.0 for the Apache terms.
+The exceptions in the embedded assets still need to be identified.
+
+NOTICE-PlantUML-stdlib lists the packs and source projects reported by the JAR.
+The license review of the remaining packs and their assets is incomplete.

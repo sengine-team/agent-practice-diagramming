@@ -55,3 +55,15 @@ Published --> Withdrawn : Withdraw
 ```
 
 These small examples illustrate notation. Check each claim anew for the document in hand.
+
+### Choose the view that explains a cleanup race
+
+A builder asks whether cleanup can delete a directory while a test is using it. The inputs are two actors, one marked directory, and two possible times for a cleanup attempt. A state diagram could show which directories qualify for deletion. Choose a sequence here because the builder needs to see what happens when the wrapper and cleaner both want the same directory.
+
+In this repository, read `scripts/lib/scratch-lock.pl` in run and clean modes. The wrapper acquires the lock before it creates the markers. A cleaner that finds the lock busy skips that directory. Draw a second cleanup attempt after release. Show the cleaner acquiring the lock and checking directory identity, owner and marker before removal. An arrow directly from “test exits” to “delete” would promise automatic cleanup.
+
+Check the prediction against `tests/check-scratch.sh`. One run has finished while an outer and an inner run are active. The same cleanup invocation removes the finished directory and leaves both active directories with their markers. That mixed outcome checks whether the picture makes clear that the cleaner tries each directory separately. The worked sequence is in `examples/builder-discussion/cleanup-lock.puml` in the source checkout.
+
+### Decide where a message trace ends
+
+A builder asks when fulfillment starts after an order is accepted. Read the [messaging example](../../explain-with-plantuml/examples/messaging.puml). It names the “Order accepted” message and the “Fulfillment queue” channel. The only relationship is a send. Use that small picture to answer where the message goes. Extending it with a worker lifeline would answer more of the builder's question, but every receive, retry and acknowledgment would need evidence from the consumer. With the supplied input, the trace ends at the channel and the start of fulfillment remains unknown. To extend the trace, look for the handler that receives this message and the operation it performs first.

@@ -16,7 +16,7 @@ group While the test runs
 clean -> dir : Try to lock
 dir --> clean : Busy — skip this run
 end
-run -> dir : Release lock when test exits
+note over dir : Last holder closes the lock descriptor
 group A later cleanup
 clean -> dir : Acquire lock
 clean -> dir : Recheck marker and identity

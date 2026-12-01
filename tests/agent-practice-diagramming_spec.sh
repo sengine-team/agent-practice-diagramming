@@ -16,6 +16,10 @@ It 'resolves both marketplaces to the three shipped skills'
 When run script tests/check-manifests.sh
 The status should be success
 End
+It 'installs each host from a checkout path with spaces and propagates host failures'
+When run script tests/check-install.sh
+The status should be success
+End
 It 'verifies the renderer with a C4 diagram'
 When run script plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check
 The status should be success

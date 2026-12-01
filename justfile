@@ -9,18 +9,7 @@ default:
 
 # Install this checkout for one agent (claude, codex, grok, or agy).
 install agent:
-    #!/bin/sh
-    set -eu
-    case "$1" in
-        claude) claude plugin install agent-practice-diagramming --marketplace "$PWD" ;;
-        codex)
-            codex plugin marketplace add "$PWD"
-            codex plugin add agent-practice-diagramming@agent-practice-diagramming-local
-            ;;
-        grok) grok plugin install "$PWD/plugin" --trust ;;
-        agy) agy plugin install "$PWD/plugin" ;;
-        *) echo 'Usage: just install {claude|codex|grok|agy}' >&2; exit 2 ;;
-    esac
+    @sh install.sh "$1"
 
 # Reuse a working PlantUML or install the verified jar for this user.
 setup-plantuml *ARGS:
@@ -40,8 +29,8 @@ test *ARGS:
 
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:
-    shfmt -ln posix -d scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
-    shellcheck -s sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shellcheck -s sh install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
     perl -c scripts/lib/scratch-lock.pl
 
 # Check the documentation graph.

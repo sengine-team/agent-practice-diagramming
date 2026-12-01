@@ -1,0 +1,27 @@
+@startuml
+' Inputs: agent-practice-architecture/plugin/skills/design-a-user-flow/examples/salt-patterns/
+' README.md, "Find an interrupted import after relaunch", and resume-and-conflict.puml.
+' agent-practice-building/docs/diagrams/salt-patterns/README.md, "Task recovery across sessions".
+skinparam backgroundColor #FAFAF8
+title Proposed flow: find an interrupted import after relaunch
+start
+:Close the app with import 042 interrupted;
+:Relaunch into the library with no job link;
+:Open Recent imports;
+:Choose the interrupted row for import 042;
+:Confirm the detail view shows 1 of 3 saved;
+:Open View saved scans and confirm A appears once;
+:Record A’s saved item ID for comparison;
+:Return to import 042;
+note right
+  A is saved.
+  B needs a replacement source.
+  C is waiting.
+end note
+:Select B and choose its replacement source;
+:Resume import;
+:Wait for completion;
+:Reopen 042 from Recent imports;
+:Check A, B and C appear once each\nand A retains its original item ID;
+stop
+@enduml

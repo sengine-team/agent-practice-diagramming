@@ -1,0 +1,35 @@
+---
+kind: guide
+status: active
+last_verified: 2026-11-30
+---
+
+# Check changes to Agent Practice Diagramming
+
+Run the repository checks from the checkout root. The recipes and tests use POSIX `sh`. With [mise configured](install.md#use-mise), install the development tools and run the behavioral checks.
+
+```sh
+mise -E dev install
+mise -E dev exec -- just test
+mise -E dev exec -- just lint
+```
+
+The development profile includes ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt, and ShellCheck. The tests cover example rendering, marketplace manifests, shell installation, renderer setup, and scratch cleanup. To focus a test, use `mise -E dev exec -- just test --filter 'scratch cleanup'`.
+
+## Run the full check
+
+Put `agent-practice-docs` and `agent-practice-sprawl` on PATH. This checkout uses `agent-practice-docs.toml` and `agent-practice-sprawl.toml`. [Agent Practice Docs](https://github.com/sengine-team/agent-practice-docs) · [Agent Practice Sprawl](https://github.com/sengine-team/agent-practice-sprawl)
+
+```sh
+mise -E dev exec -- just ci
+```
+
+`just ci` and `just check` both run lint, tests, the strict Agent Practice Docs check, and Agent Practice Sprawl against the committed baseline. This repo uses Agent Practice Sprawl in observe mode, so budget findings appear in the output without failing the gate. For related recipe and scratch conventions, see the [Agent Practice Builds manual](https://github.com/sengine-team/agent-practice-builds/blob/main/docs/manual.md).
+
+## Put temporary test files on another disk
+
+Tests use the normal temporary directory by default. To use an existing writable directory on another disk, set `BUILD_SCRATCH_ROOT` in an ignored `.env.just`. Each run holds a lock on its own directory.
+
+`just clean` removes marked, completed runs for this project. With no scratch setting, it has nothing to remove. Cleanup uses a Perl file lock and keeps the file walk on the same filesystem.
+
+See the [repository instructions](../AGENTS.md), [writing style](process/writing-style.md), and [issue guide](issues/README.md) before changing indexed docs or opening an issue.
