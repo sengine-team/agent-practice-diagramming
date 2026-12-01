@@ -72,6 +72,7 @@ The reply should show a picture like the one above, or link to the SVG if your a
 - The [installation guide](docs/install.md) covers each host, both renderer setups, updates, upgrading from the old `diagramming` plugin, removal and troubleshooting.
 - The [usage guide](docs/usage.md) has a ready prompt for each skill, the files each one writes, and how to check the result. It also explains how to use the skills without a plugin host and how the plugin works with the other Agent Practices tools.
 - The [contributor guide](docs/contributing.md) lists the repository checks.
+- The [architecture overview](docs/architecture/README.md) shows how the parts fit together, with C4 and flow diagrams.
 
 ## License
 
