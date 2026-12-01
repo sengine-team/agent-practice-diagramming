@@ -1,0 +1,60 @@
+@startuml
+' Question: what does setup-plantuml check or change in each mode?
+' Sources: plugin/skills/explain-with-plantuml/scripts/setup-plantuml
+'   lines 9-15: no argument, --check or --check-bundled; anything else exits 2.
+'   lines 31-43: probe renders a C4 diagram and looks for the "Renders" label in the SVG.
+'   lines 44-49: --check-bundled probes scripts/plantuml, which picks mise or system tools itself.
+'   lines 52-62: PLANTUML_PREFIX (default $HOME/.local) must be absolute.
+'   line 65: other modes need dot on PATH.
+'   lines 106-112: a working plantuml on PATH wins; notices are repaired only for the managed launcher.
+'   lines 113-115: --check stops here.
+'   lines 116-124: an existing $prefix/bin/plantuml is reused if it renders, else exit 1.
+'   lines 125-144: java -version, copy JAR, verify SHA-256, install notices, write launcher, probe.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+title What setup-plantuml checks and installs
+
+start
+if (Mode?) then (--check-bundled)
+  :Render the C4 probe with
+  scripts/plantuml (mise or
+  system tools, as the launcher picks);
+  stop
+else (none or --check)
+endif
+if (dot on PATH?) then (no)
+  :Fail: install Graphviz;
+  stop
+endif
+if (plantuml on PATH renders\nthe C4 probe?) then (yes)
+  if (No --check, and it is\nthe managed launcher?) then (yes)
+    :Verify JAR SHA-256,
+    restore missing notices;
+  endif
+  :Report verified;
+  stop
+endif
+if (--check?) then (yes)
+  :Fail: no working plantuml;
+  stop
+endif
+if ($prefix/bin/plantuml exists?) then (yes)
+  if (It renders the probe?) then (yes)
+    :Repair notices if managed,
+    report verified;
+  else (no)
+    :Fail: choose another prefix;
+  endif
+  stop
+endif
+:Check java -version;
+:Copy runtime/plantuml.jar to
+$prefix/share/agent-practice-diagramming
+unless already there;
+:Verify SHA-256, copy notices;
+:Probe the JAR with system java;
+:Write $prefix/bin/plantuml,
+probe it, report verified;
+stop
+@enduml

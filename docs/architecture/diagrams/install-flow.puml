@@ -1,0 +1,57 @@
+@startuml
+' Question: which host command does install.sh run, and where does it read the plugin from?
+' Sources:
+'   install.sh lines 8-11: exactly one argument, else usage and exit 2.
+'   install.sh line 13-14: resolve the checkout with cd -P, then cd there.
+'   install.sh lines 17-23: one command per host; set -eu stops codex after a failed marketplace add.
+'   tests/check-install.sh: stub hosts, path with spaces, codex failure 17 stops before plugin add.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+title What sh install.sh <agent> runs
+
+start
+if (Exactly one argument?) then (no)
+  :Print usage;
+  stop
+endif
+:Resolve the checkout path
+and cd into it;
+switch (Agent name?)
+case (claude)
+  :claude plugin
+install from the
+<checkout>
+marketplace;
+case (codex)
+  :codex plugin
+marketplace add
+<checkout>;
+  if (Failed?) then (yes)
+    :Exit with
+its status;
+    stop
+  endif
+  :codex plugin add
+from the
+marketplace
+just added;
+case (grok)
+  :grok plugin
+install
+<checkout>/plugin
+--trust;
+case (agy)
+  :agy plugin
+install
+<checkout>/plugin;
+case (other)
+  :Print usage.
+Exit 0 for --help
+or -h, else 2;
+  stop
+endswitch
+:Host CLI exit status
+becomes the installer's;
+stop
+@enduml

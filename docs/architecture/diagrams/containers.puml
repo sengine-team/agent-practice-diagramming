@@ -1,0 +1,41 @@
+@startuml
+' Question: which shipped parts does a host load, and which part calls which?
+' Sources:
+'   install.sh lines 16-23: claude and codex install through the checkout's marketplace;
+'     grok and agy install "$checkout/plugin" directly.
+'   .claude-plugin/marketplace.json and .agents/plugins/marketplace.json: source ./plugin.
+'   plugin/skills/*/SKILL.md: explain-with-plantuml and illustrate-doc render with scripts/plantuml;
+'     scan-diagrams hands a chosen passage to illustrate-doc and does not render.
+'   plugin/skills/explain-with-plantuml/scripts/plantuml lines 3-19: mise -C runtime, java -jar runtime/plantuml.jar.
+'   plugin/skills/explain-with-plantuml/scripts/setup-plantuml lines 44-49 (--check-bundled probes the launcher),
+'     lines 84-98 (copies LICENSE-*, NOTICE-*, SOURCE), lines 126-143 (copies the JAR, writes a launcher).
+!include <C4/C4_Component>
+skinparam defaultFontSize 15
+LAYOUT_TOP_DOWN()
+title What a host loads from the checkout
+
+Person(user, "Person installing")
+System_Ext(hosts, "Agent host", "Claude Code, Codex, Grok or Antigravity")
+
+System_Boundary(checkout, "Checkout") {
+  Component(installer, "install.sh", "POSIX sh", "Calls one host CLI")
+  Component(catalogs, "Marketplace catalogs", "JSON", ".claude-plugin/ and .agents/plugins/")
+
+  Container_Boundary(plugin, "plugin/") {
+    Component(skills, "Skills", "SKILL.md", "explain-with-plantuml, illustrate-doc, scan-diagrams")
+    Component(launcher, "scripts/plantuml", "POSIX sh", "Picks java and dot, runs the JAR")
+    Component(setup, "scripts/setup-plantuml", "POSIX sh", "Checks or installs a plantuml command")
+    ComponentDb(runtime, "runtime/", "Files", "plantuml.jar, mise.toml, LICENSE-*, NOTICE-*, SOURCE")
+  }
+}
+
+Rel(user, installer, "Runs")
+Rel_R(installer, hosts, "Registers the plugin")
+Rel(hosts, catalogs, "Claude Code and Codex read")
+Rel(catalogs, skills, "Point at plugin/")
+Rel(hosts, skills, "Loads")
+Rel(skills, launcher, "Render with")
+Rel(launcher, runtime, "Runs plantuml.jar, reads mise.toml")
+Rel_L(setup, launcher, "--check-bundled probes")
+Rel(setup, runtime, "Copies JAR and notices from")
+@enduml
