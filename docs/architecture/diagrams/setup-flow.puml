@@ -1,15 +1,15 @@
 @startuml
 ' Question: what does setup-plantuml check or change in each mode?
 ' Sources: plugin/skills/explain-with-plantuml/scripts/setup-plantuml
-'   lines 9-15: no argument, --check or --check-bundled; anything else exits 2.
-'   lines 31-43: probe renders a C4 diagram and looks for the "Renders" label in the SVG.
-'   lines 44-49: --check-bundled probes scripts/plantuml, which picks mise or system tools itself.
-'   lines 52-62: PLANTUML_PREFIX (default $HOME/.local) must be absolute.
-'   line 65: other modes need dot on PATH.
-'   lines 106-112: a working plantuml on PATH wins; notices are repaired only for the managed launcher.
-'   lines 113-115: --check stops here.
-'   lines 116-124: an existing $prefix/bin/plantuml is reused if it renders, else exit 1.
-'   lines 125-144: java -version, copy JAR, verify SHA-256, install notices, write launcher, probe.
+'   - no argument, --check or --check-bundled; anything else exits 2.
+'   - probe renders a C4 diagram and looks for the "Renders" label in the SVG.
+'   - --check-bundled probes scripts/plantuml, which picks mise or system tools itself.
+'   - PLANTUML_PREFIX (default $HOME/.local) must be absolute.
+'   - other modes need dot on PATH.
+'   - a working plantuml on PATH wins; notices are repaired only for the managed launcher.
+'   - --check stops here.
+'   - an existing $prefix/bin/plantuml is reused if it renders, else exit 1.
+'   - java -version, copy JAR, verify SHA-256, install notices, write launcher, probe.
 skinparam backgroundColor #FAFAF8
 skinparam defaultFontSize 15
 skinparam shadowing false

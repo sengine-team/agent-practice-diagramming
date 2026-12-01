@@ -3,7 +3,7 @@
 ' Sources:
 '   justfile: ci -> check -> lint, test, docs, agent-practice-sprawl.
 '   justfile test: scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --shell "${TEST_SHELL:-sh}".
-'   scripts/with-build-scratch lines 4-11: runs directly without BUILD_SCRATCH_ROOT, otherwise
+'   scripts/with-build-scratch: runs directly without BUILD_SCRATCH_ROOT, otherwise
 '     makes a run directory and calls scripts/lib/scratch-lock.pl run.
 '   tests/agent-practice-diagramming_spec.sh: nine examples, including setup-plantuml --check.
 '   tests/check-render.sh, check-runtime.sh, check-setup.sh, check-install.sh, check-manifests.sh, check-scratch.sh.

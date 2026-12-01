@@ -1,11 +1,11 @@
 @startuml
 ' Question: which java and dot does the bundled launcher use, and how does a .puml become an SVG?
 ' Sources:
-'   plugin/skills/explain-with-plantuml/scripts/plantuml line 3: runtime is ../runtime beside the script.
-'   line 4: mise path unless AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 or mise is missing.
-'   lines 6-11: mise -C runtime which --tool conda:openjdk / conda:graphviz; install both if either is missing.
-'   lines 13-16: otherwise java and dot from PATH, else exit 1 with a message.
-'   lines 18-19: export GRAPHVIZ_DOT, exec java -Djava.awt.headless=true -jar runtime/plantuml.jar "$@".
+'   plugin/skills/explain-with-plantuml/scripts/plantuml: runtime is ../runtime beside the script.
+'   - mise path unless AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 or mise is missing.
+'   - mise -C runtime which --tool conda:openjdk / conda:graphviz; install both if either is missing.
+'   - otherwise java and dot from PATH, else exit 1 with a message.
+'   - export GRAPHVIZ_DOT, exec java -Djava.awt.headless=true -jar runtime/plantuml.jar "$@".
 '   plugin/skills/explain-with-plantuml/runtime/mise.toml: openjdk 21.0.13.1, graphviz 14.1.2.
 '   tests/check-runtime.sh covers all three paths with stub tools.
 skinparam backgroundColor #FAFAF8

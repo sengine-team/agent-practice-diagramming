@@ -1,14 +1,14 @@
 @startuml
 ' Question: which shipped parts does a host load, and which part calls which?
 ' Sources:
-'   install.sh lines 16-23: claude and codex install through the checkout's marketplace;
+'   install.sh: claude and codex install through the checkout's marketplace;
 '     grok and agy install "$checkout/plugin" directly.
 '   .claude-plugin/marketplace.json and .agents/plugins/marketplace.json: source ./plugin.
 '   plugin/skills/*/SKILL.md: explain-with-plantuml and illustrate-doc render with scripts/plantuml;
 '     scan-diagrams hands a chosen passage to illustrate-doc and does not render.
-'   plugin/skills/explain-with-plantuml/scripts/plantuml lines 3-19: mise -C runtime, java -jar runtime/plantuml.jar.
-'   plugin/skills/explain-with-plantuml/scripts/setup-plantuml lines 44-49 (--check-bundled probes the launcher),
-'     lines 84-98 (copies LICENSE-*, NOTICE-*, SOURCE), lines 126-143 (copies the JAR, writes a launcher).
+'   plugin/skills/explain-with-plantuml/scripts/plantuml: mise -C runtime, java -jar runtime/plantuml.jar.
+'   plugin/skills/explain-with-plantuml/scripts/setup-plantuml (--check-bundled probes the launcher),
+'     (copies LICENSE-*, NOTICE-*, SOURCE), (copies the JAR, writes a launcher).
 !include <C4/C4_Component>
 skinparam defaultFontSize 15
 LAYOUT_TOP_DOWN()

@@ -1,9 +1,9 @@
 @startuml
 ' Question: which host command does install.sh run, and where does it read the plugin from?
 ' Sources:
-'   install.sh lines 8-11: exactly one argument, else usage and exit 2.
-'   install.sh line 13-14: resolve the checkout with cd -P, then cd there.
-'   install.sh lines 17-23: one command per host; set -eu stops codex after a failed marketplace add.
+'   install.sh: exactly one argument, else usage and exit 2.
+'   install.sh: resolve the checkout with cd -P, then cd there.
+'   install.sh: one command per host; set -eu stops codex after a failed marketplace add.
 '   tests/check-install.sh: stub hosts, path with spaces, codex failure 17 stops before plugin add.
 skinparam backgroundColor #FAFAF8
 skinparam defaultFontSize 15

@@ -1,10 +1,10 @@
 @startuml
 ' Question: who uses the plugin, and what does it depend on to draw a picture?
 ' Sources:
-'   install.sh lines 16-23: one host CLI per agent name (claude, codex, grok, agy).
+'   install.sh: one host CLI per agent name (claude, codex, grok, agy).
 '   .claude-plugin/marketplace.json and .agents/plugins/marketplace.json point at ./plugin.
 '   plugin/.claude-plugin, .codex-plugin, .antigravity-plugin: per-host plugin manifests.
-'   plugin/skills/explain-with-plantuml/scripts/plantuml lines 4-19: mise or PATH tools, then java -jar plantuml.jar.
+'   plugin/skills/explain-with-plantuml/scripts/plantuml: mise or PATH tools, then java -jar plantuml.jar.
 '   plugin/skills/explain-with-plantuml/runtime/mise.toml: conda:openjdk 21.0.13.1, conda:graphviz 14.1.2.
 !include <C4/C4_Context>
 skinparam defaultFontSize 15
