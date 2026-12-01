@@ -1,7 +1,10 @@
 #!/bin/sh
 set -eu
 
-fail() { echo "$1" >&2 && exit "${2-1}"; }
+fail() {
+	echo "$1" >&2
+	exit "${2-1}"
+}
 
 case $#:${1-} in
 0: | 1:--check | 1:--check-bundled) ;;
@@ -30,10 +33,7 @@ fi
 version=1.2026.9
 sha256=835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
 prefix=${PLANTUML_PREFIX:-"$HOME/.local"}
-case $prefix in
-/*) ;;
-*) fail 'PLANTUML_PREFIX must be an absolute directory.' 2 ;;
-esac
+[ "${prefix#/}" != "$prefix" ] || fail 'PLANTUML_PREFIX must be an absolute directory.' 2
 bin=$prefix/bin
 install_dir=$prefix/share/agent-practice-diagramming
 jar=$install_dir/plantuml-mit-$version.jar
