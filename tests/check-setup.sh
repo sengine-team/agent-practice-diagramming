@@ -4,19 +4,14 @@ set -eu
 work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-install.XXXXXXXX")
 trap 'rm -rf "$work"' 0
 mkdir "$work/tools"
-for tool in cat chmod cmp cp dirname dot grep java ln mkdir mktemp mv rm; do
-	executable=$(command -v "$tool")
+for tool in cat chmod cmp cp dirname dot grep java ln mkdir mktemp mv rm sha256sum shasum; do
+	executable=$(command -v "$tool") || continue
 	if [ "$executable" = "$tool" ]; then
 		# BusyBox can select an applet before resolving an executable on PATH.
 		executable=$(which "$tool")
 	fi
 	ln -s "$executable" "$work/tools/$tool"
 done
-if command -v sha256sum >/dev/null; then
-	ln -s "$(command -v sha256sum)" "$work/tools/sha256sum"
-else
-	ln -s "$(command -v shasum)" "$work/tools/shasum"
-fi
 test_shell=$(command -v "${TEST_SHELL:-sh}")
 skill=plugin/skills/explain-with-plantuml
 export PLANTUML_PREFIX="$work/install prefix"

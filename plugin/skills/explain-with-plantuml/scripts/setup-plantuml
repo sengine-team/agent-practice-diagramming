@@ -1,41 +1,21 @@
 #!/bin/sh
 set -eu
 
-fail() {
-	echo "$1" >&2
-	exit 1
-}
+fail() { echo "$1" >&2 && exit "${2-1}"; }
 
 case $#:${1-} in
 0: | 1:--check | 1:--check-bundled) ;;
-*)
-	echo 'usage: setup-plantuml [--check | --check-bundled]' >&2
-	exit 2
-	;;
+*) fail 'usage: setup-plantuml [--check | --check-bundled]' 2 ;;
 esac
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-setup.XXXXXXXX")
-jar_tmp=''
-notice_tmp=''
-launcher_tmp=''
-cleanup() {
-	rm -rf "$work"
-	if [ -n "$jar_tmp" ]; then rm -f "$jar_tmp"; fi
-	if [ -n "$notice_tmp" ]; then rm -f "$notice_tmp"; fi
-	if [ -n "$launcher_tmp" ]; then rm -f "$launcher_tmp"; fi
-}
-trap cleanup 0
+jar_tmp='' notice_tmp='' launcher_tmp=''
+# An unset temporary path is an empty operand, which rm -f ignores.
+trap 'rm -rf "$work" "$jar_tmp" "$notice_tmp" "$launcher_tmp"' 0
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-cat >"$work/probe.puml" <<'PUML'
-@startuml
-!include <C4/C4_Context>
-Person(builder, "Builder")
-System(renderer, "Renderer")
-Rel(builder, renderer, "Renders")
-@enduml
-PUML
+printf '@startuml\n!include <C4/C4_Context>\nPerson(a, "A")\nSystem(b, "B")\nRel(a, b, "Renders")\n@enduml\n' >"$work/probe.puml"
 probe() {
 	rm -f "$work/probe.svg" || return 1
 	"$@" -failfast2 -tsvg "$work/probe.puml" &&
@@ -52,27 +32,15 @@ sha256=835b2f2eb1d756da3f03bffdbd0baf252b4b858547a741ac8e972958a09c7f91
 prefix=${PLANTUML_PREFIX:-"$HOME/.local"}
 case $prefix in
 /*) ;;
-*)
-	echo 'PLANTUML_PREFIX must be an absolute directory.' >&2
-	exit 2
-	;;
+*) fail 'PLANTUML_PREFIX must be an absolute directory.' 2 ;;
 esac
 bin=$prefix/bin
 install_dir=$prefix/share/agent-practice-diagramming
 jar=$install_dir/plantuml-mit-$version.jar
-runtime=$(dirname "$0")
-runtime=$runtime/../runtime
+runtime=$(dirname "$0")/../runtime
 command -v dot >/dev/null || fail 'Install Graphviz and put dot on PATH.'
 verify_jar() {
-	if command -v sha256sum >/dev/null; then
-		hash=$(sha256sum <"$1") || return 1
-	else
-		hash=$(shasum -a 256 <"$1") || return 1
-	fi
-	[ "${hash%% *}" = "$sha256" ] || {
-		echo 'PlantUML jar SHA-256 mismatch.' >&2
-		return 1
-	}
+	hash=$({ sha256sum 2>/dev/null || shasum -a 256; } <"$1") && [ "${hash%% *}" = "$sha256" ] || fail 'PlantUML jar SHA-256 mismatch.'
 }
 write_launcher() {
 	cat <<EOF_LAUNCH
@@ -85,15 +53,12 @@ install_notices() {
 	[ -s "$runtime/LICENSE-PlantUML" ] || fail 'The bundled PlantUML MIT notice is missing.'
 	for source_notice in "$runtime"/LICENSE-* "$runtime"/NOTICE-* "$runtime/SOURCE"; do
 		notice=$install_dir/${source_notice##*/}
-		if cmp -s "$source_notice" "$notice"; then
-			continue
-		fi
+		cmp -s "$source_notice" "$notice" && continue
 		[ ! -d "$notice" ] || fail "Cannot install $notice because it is a directory."
 		notice_tmp=$(mktemp "$install_dir/.plantuml-license.XXXXXXXX")
 		cp "$source_notice" "$notice_tmp"
 		chmod 644 "$notice_tmp"
 		mv -f "$notice_tmp" "$notice"
-		notice_tmp=''
 	done
 }
 repair_managed_notice() {
@@ -110,30 +75,25 @@ if path_plantuml=$(command -v plantuml) && probe plantuml; then
 	printf 'Verified C4 rendering with %s\n' "$path_plantuml"
 	exit 0
 fi
-if [ "${1-}" = --check ]; then
-	fail 'No working plantuml on PATH. Run setup-plantuml without --check.'
-fi
+[ "${1-}" != --check ] || fail 'No working plantuml on PATH. Run setup-plantuml without --check.'
 if [ -e "$bin/plantuml" ] || [ -L "$bin/plantuml" ]; then
-	if probe "$bin/plantuml"; then
-		repair_managed_notice
-		printf 'Verified %s/plantuml. Put %s first on PATH for your agent.\n' "$bin" "$bin"
-		exit 0
-	fi
-	printf 'Existing %s/plantuml failed the render. Choose a different PLANTUML_PREFIX or repair it.\n' "$bin" >&2
-	exit 1
+	probe "$bin/plantuml" || fail "Existing $bin/plantuml failed the render. Choose a different PLANTUML_PREFIX or repair it."
+	repair_managed_notice
+	printf 'Verified %s/plantuml. Put %s first on PATH for your agent.\n' "$bin" "$bin"
+	exit 0
 fi
 java -version >/dev/null 2>&1 || fail 'Install a Java runtime (17 or newer recommended) and put java on PATH.'
 mkdir -p "$bin" "$install_dir"
-if [ ! -f "$jar" ]; then
-	jar_tmp=$(mktemp "$install_dir/.plantuml.XXXXXXXX")
-	cp "$runtime/plantuml.jar" "$jar_tmp"
-	verify_jar "$jar_tmp"
-	install_notices
-	ln "$jar_tmp" "$jar" || [ -f "$jar" ]
+if [ -f "$jar" ]; then
+	src=$jar
 else
-	verify_jar "$jar"
-	install_notices
+	jar_tmp=$(mktemp "$install_dir/.plantuml.XXXXXXXX")
+	src=$jar_tmp
+	cp "$runtime/plantuml.jar" "$jar_tmp"
 fi
+verify_jar "$src"
+install_notices
+[ "$src" = "$jar" ] || ln "$src" "$jar" || [ -f "$jar" ]
 verify_jar "$jar"
 probe java -Djava.awt.headless=true -jar "$jar" || fail 'The installed jar failed the C4 render.'
 launcher_tmp=$(mktemp "$bin/.plantuml.XXXXXXXX")

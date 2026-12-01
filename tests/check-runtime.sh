@@ -34,14 +34,7 @@ printf '%s\n' "$5" >>"$PLANTUML_TEST_LOG"
 printf '%s/%s\n' "$PLANTUML_TEST_TOOLS" "$6"
 MISE
 chmod +x "$work/tools/java" "$work/with-mise/mise"
-cat >"$work/input.puml" <<'PUML'
-@startuml
-!include <C4/C4_Context>
-Person(reader, "Reader")
-System(plugin, "Diagram plugin")
-Rel(reader, plugin, "Renders")
-@enduml
-PUML
+printf '@startuml\nA -> B\n@enduml\n' >"$work/input.puml"
 export PATH="$work/with-mise:$work/tools"
 unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS
 launcher=plugin/skills/explain-with-plantuml/scripts/plantuml

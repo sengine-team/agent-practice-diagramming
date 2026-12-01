@@ -30,12 +30,10 @@ for host in claude codex grok agy; do
 	grok) set -- grok plugin install "$checkout/plugin" --trust ;;
 	agy) set -- agy plugin install "$checkout/plugin" ;;
 	esac
-	printf '%s\n' "$@" >"$work/expected"
-	cmp "$work/expected" "$INSTALL_LOG"
+	[ "$(cat "$INSTALL_LOG")" = "$(printf '%s\n' "$@")" ]
 done
 : >"$INSTALL_LOG"
 if HOST_STATUS=17 "$test_shell" "$checkout/install.sh" codex; then exit 1; else [ "$?" -eq 17 ]; fi
-printf '%s\n' codex plugin marketplace add "$checkout" >"$work/expected"
-cmp "$work/expected" "$INSTALL_LOG"
+[ "$(cat "$INSTALL_LOG")" = "$(printf '%s\n' codex plugin marketplace add "$checkout")" ]
 if "$test_shell" "$checkout/install.sh" invalid 2>"$work/error"; then exit 1; else [ "$?" -eq 2 ]; fi
 grep -q 'Usage:' "$work/error"
