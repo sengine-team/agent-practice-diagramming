@@ -1,12 +1,12 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 ---
 
 # Check changes to Agent Practice Diagramming
 
-Run the repository checks from the checkout root. The recipes and tests use POSIX `sh`. With [mise configured](install.md#use-mise), install the development tools and run the behavioral checks.
+Run the repository checks from the checkout root. The recipes and tests use POSIX `sh`. First [set up and trust mise](install.md#use-mise) as the installation guide describes. Then install the development tools and run the behavioral checks.
 
 ```sh
 mise -E dev install

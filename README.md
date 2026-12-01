@@ -1,14 +1,14 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-11-30
+last_verified: 2026-12-01
 ---
 
 # Agent Practice Diagramming
 
-See what your agent plans to do before it changes anything. Ask it to draw a proposed change, trace a failure, or compare two designs. A picture makes it easier to spot a wrong assumption, a missing handoff, or a dependency you need to resolve.
+Agent Practice Diagramming lets your coding agent draw a picture before it changes anything. Ask it to preview a change, trace a failure, or compare two designs. It renders the picture locally with PlantUML and gives you the image and its editable `.puml` source.
 
-Agent Practice Diagramming is part of the Agent Practices family. The plugin has three skills. It renders PlantUML locally and gives you the picture and its editable `.puml` source. The source can name the code, tests, or docs behind the picture, so you can check a claim and revise the diagram as the work changes.
+The plugin works with Claude Code, Codex, Grok and Antigravity on Linux, macOS, or Windows through WSL 2. It is part of the Agent Practices family.
 
 > “Show me what happens if I copy this photo into an album or move it there. Show both outcomes before changing any files.”
 
@@ -16,37 +16,62 @@ Agent Practice Diagramming is part of the Agent Practices family. The plugin has
 
 [Diagram source](examples/agent-conversation/photo-choice.puml)
 
-## Get started
+## Install in four steps
 
-[Install and try your first diagram](docs/install.md). The guide covers Claude Code, Codex, Grok, and Antigravity on Linux, macOS, or Windows through WSL 2. Use mise for the pinned renderer tools, or use Java and Graphviz from system packages. The shell installer works without Just.
+You need Git, the CLI of your agent, and either [mise](https://mise.jdx.dev/) or Java 17+ with Graphviz. The [installation guide](docs/install.md) covers each of these from scratch.
+
+1. Sign in to GitHub with an account that can read the private repository, then clone it.
+
+   ```sh
+   gh auth login --hostname github.com
+   gh repo clone sengine-team/agent-practice-diagramming
+   cd agent-practice-diagramming
+   ```
+
+2. With mise, trust the two config files and fetch the pinned tools. With system Java and Graphviz, skip this step and [set the system-tools flag](docs/install.md#use-java-and-graphviz-from-system-packages).
+
+   ```sh
+   mise trust mise.toml
+   mise trust plugin/skills/explain-with-plantuml/runtime/mise.toml
+   mise install
+   ```
+
+3. Check that the bundled renderer works. It prints `Verified C4 rendering with plugin/skills/explain-with-plantuml/scripts/plantuml`.
+
+   ```sh
+   plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check-bundled
+   ```
+
+4. Install the plugin for your agent.
+
+   | Agent | Command |
+   | --- | --- |
+   | Claude Code | `sh install.sh claude` |
+   | Codex | `sh install.sh codex` |
+   | Grok | `sh install.sh grok` |
+   | Antigravity | `sh install.sh agy` |
+
+## Draw your first diagram
+
+Start a new agent session from the shell where step 3 passed, so the agent finds the same tools. Paste this prompt.
+
+> Use explain-with-plantuml to show what happens if I copy a photo to an album or move it there. Show both outcomes before changing any photos.
+
+The reply should show a picture like the one above, or link to the SVG if your agent cannot show images. It should also give a one-line answer and a link to the `.puml` source. If it does not, see [fix a setup or render problem](docs/install.md#fix-a-setup-or-render-problem).
 
 ## Choose a skill
 
-| What you need | Skill |
-| --- | --- |
-| A picture in chat or for a handoff that answers one question | [`explain-with-plantuml`](plugin/skills/explain-with-plantuml/SKILL.md) |
-| A source-checked picture and alt text beside a specific paragraph | [`illustrate-doc`](plugin/skills/illustrate-doc/SKILL.md) |
-| A ranked list of passages in a repo that would benefit from a diagram | [`scan-diagrams`](plugin/skills/scan-diagrams/SKILL.md) |
+| What you need | Skill | Example |
+| --- | --- | --- |
+| A picture in chat or a handoff that answers one question | [`explain-with-plantuml`](plugin/skills/explain-with-plantuml/SKILL.md) | [Preview a change](docs/usage.md#preview-a-change-in-chat) |
+| A checked picture and alt text placed beside one paragraph of a document | [`illustrate-doc`](plugin/skills/illustrate-doc/SKILL.md) | [Put a picture beside a passage](docs/usage.md#put-a-picture-beside-a-passage) |
+| A ranked list of passages in a repo that need a picture | [`scan-diagrams`](plugin/skills/scan-diagrams/SKILL.md) | [Find the next passage](docs/usage.md#find-the-next-passage-to-illustrate) |
 
-Start with the question a reader needs to answer. The [usage guide](docs/usage.md) has ready-to-use prompts and worked examples. The [diagram guide](plugin/skills/illustrate-doc/references/diagram-guide.md) helps you choose a notation.
+## Read the guides
 
-## How it fits with the other Agentic tools
-
-Agent Practice Diagramming runs on its own. When you use the tools together, each has a separate role.
-
-| Tool | Where it fits |
-| --- | --- |
-| [Agent Practice Architecture](https://github.com/sengine-team/agent-practice-architecture) | During design, it can hand the diagramming skill a reader question, the current proposal, and supporting evidence. The picture goes back into the design discussion. |
-| [Agent Practice Builds](https://github.com/sengine-team/agent-practice-builds) | Its conventions help put render, test, and cleanup commands behind shared `just` recipes. This checkout uses those conventions for its contributor checks. |
-| [Agent Practice Docs](https://github.com/sengine-team/agent-practice-docs) | When a diagram goes into a project guide, its Markdown page can be indexed and its links checked as part of the project's documentation workflow. This checkout runs that check with `just docs`. |
-| [Agent Practice Sprawl](https://github.com/sengine-team/agent-practice-sprawl) | It reports source growth and boundary findings against a repo's budgets. This checkout uses its `agent-practice-sprawl` command in the contributor gate. |
-| [Agent Practice Writing Code](https://github.com/sengine-team/agent-practice-writing-code) | It offers language skills and optional hooks for code changes, including POSIX shell checks for launchers like ours. |
-
-For the check commands and tool versions used here, see the [contributor guide](docs/contributing.md).
-
-## Use another agent
-
-Give the agent access to the checkout and the [usage guide](docs/usage.md#use-the-skills-directly). The guide shows which skill directories to copy for a manual install.
+- The [installation guide](docs/install.md) covers each host, both renderer setups, updates, upgrading from the old `diagramming` plugin, removal and troubleshooting.
+- The [usage guide](docs/usage.md) has a ready prompt for each skill, the files each one writes, and how to check the result. It also explains how to use the skills without a plugin host and how the plugin works with the other Agent Practices tools.
+- The [contributor guide](docs/contributing.md) lists the repository checks.
 
 ## License
 
