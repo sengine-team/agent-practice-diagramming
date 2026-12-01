@@ -1,0 +1,30 @@
+@startuml
+' Question: who uses the plugin, and what does it depend on to draw a picture?
+' Sources:
+'   install.sh lines 16-23: one host CLI per agent name (claude, codex, grok, agy).
+'   .claude-plugin/marketplace.json and .agents/plugins/marketplace.json point at ./plugin.
+'   plugin/.claude-plugin, .codex-plugin, .antigravity-plugin: per-host plugin manifests.
+'   plugin/skills/explain-with-plantuml/scripts/plantuml lines 4-19: mise or PATH tools, then java -jar plantuml.jar.
+'   plugin/skills/explain-with-plantuml/runtime/mise.toml: conda:openjdk 21.0.13.1, conda:graphviz 14.1.2.
+!include <C4/C4_Context>
+skinparam defaultFontSize 15
+LAYOUT_TOP_DOWN()
+title Agent Practice Diagramming in its surroundings
+
+Person(user, "Person using an agent", "Asks for a picture and reads the SVG")
+System_Ext(hosts, "Agent host", "Claude Code, Codex, Grok or Antigravity")
+System(plugin, "Agent Practice Diagramming", "Three skills, the renderer launcher and the bundled PlantUML JAR")
+System_Ext(mise, "mise", "Optional. Installs the pinned Java and Graphviz")
+System_Ext(java, "Java runtime", "Runs plantuml.jar")
+System_Ext(dot, "Graphviz dot", "Lays out the diagram")
+
+Rel(user, hosts, "Asks a question")
+Rel(user, plugin, "Installs with install.sh")
+Rel(plugin, hosts, "Registers through the host's plugin CLI")
+Rel(hosts, plugin, "Loads skills and runs the launcher")
+Rel(plugin, mise, "Looks up java and dot")
+Rel(plugin, java, "Starts plantuml.jar on")
+Rel(java, dot, "Calls through GRAPHVIZ_DOT")
+Rel(mise, java, "Installs")
+Rel(mise, dot, "Installs")
+@enduml

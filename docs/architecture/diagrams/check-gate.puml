@@ -1,0 +1,38 @@
+@startuml
+' Question: what does just ci run, and which parts does each check exercise?
+' Sources:
+'   justfile: ci -> check -> lint, test, docs, agent-practice-sprawl.
+'   justfile test: scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --shell "${TEST_SHELL:-sh}".
+'   scripts/with-build-scratch lines 4-11: runs directly without BUILD_SCRATCH_ROOT, otherwise
+'     makes a run directory and calls scripts/lib/scratch-lock.pl run.
+'   tests/agent-practice-diagramming_spec.sh: nine examples, including setup-plantuml --check.
+'   tests/check-render.sh, check-runtime.sh, check-setup.sh, check-install.sh, check-manifests.sh, check-scratch.sh.
+'   agent-practice-sprawl.toml [growth] mode = "observe"; justfile passes --no-update.
+!include <C4/C4_Component>
+skinparam defaultFontSize 15
+LAYOUT_TOP_DOWN()
+title What just ci runs
+
+Person(dev, "Maintainer")
+
+System_Boundary(checkout, "Checkout") {
+  Component(gate, "just ci", "justfile", "Runs check: lint, test, docs, agent-practice-sprawl")
+  Component(scratch, "scripts/with-build-scratch", "sh and Perl", "Runs tests in a locked scratch directory")
+  Component(spec, "tests/", "ShellSpec", "Spec runs check-*.sh in POSIX sh")
+  Component(shipped, "Shipped parts", "install.sh, catalogs, plugin/", "Launcher, setup, runtime, skills")
+  Component(docs, "Markdown docs", "Agent Practice Docs", "Frontmatter and links")
+}
+System_Ext(lint, "shfmt, ShellCheck, perl -c", "Static shell and Perl checks")
+System_Ext(apd, "agent-practice-docs", "check --strict")
+System_Ext(sprawl, "agent-practice-sprawl", "Observe mode, reports only")
+
+Rel(dev, gate, "Runs")
+Rel(gate, lint, "just lint")
+Rel(gate, scratch, "just test")
+Rel(scratch, spec, "Starts ShellSpec")
+Rel(spec, shipped, "Renders, installs with stub hosts, checks manifests")
+Rel_U(spec, scratch, "check-scratch.sh tests cleanup")
+Rel(gate, apd, "just docs")
+Rel(apd, docs, "Checks")
+Rel(gate, sprawl, "just agent-practice-sprawl")
+@enduml
