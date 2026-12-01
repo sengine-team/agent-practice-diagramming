@@ -14,8 +14,8 @@ max_unpushed_commits = 30
 [[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 116
-reason = "Owner approved 101 lines for the POSIX suite and renderer checks, plus 15 lines for fixes."
+budget_lines = 280
+reason = "Owner approved 280 on 2026-12-01: nine behavior tests and fixtures remain after removing duplication."
 
 [[module]]
 name = "renderer-setup"
@@ -27,8 +27,8 @@ owns = "Verify the active renderer and install a working PlantUML command when n
 [[module]]
 name = "skills"
 paths = ["plugin/skills/**"]
-budget_lines = 100
-reason = "Initial measured scope with room for corrections."
+budget_lines = 120
+reason = "Owner approved 120 on 2026-12-01: packing paragraphs to hit 100 hurt readability."
 owns = "Explain plans and systems visually in conversation, illustrate passages, and survey repositories."
 
 [[module]]
