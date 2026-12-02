@@ -1,6 +1,10 @@
 # Compose and review PlantUML Salt wireframes
 
-Use Salt for a static sketch of standard controls, pane relationships, and alternate screen states. It is a good fit for source-controlled Markdown, where a small text edit should update both a pane sketch and the larger page. Use plain SVG when exact geometry or overlays drive the decision, and a local HTML/CSS prototype when the review needs natural reflow, scroll, or interaction. Use a PlantUML activity or sequence diagram for behavior across steps. Start from the closest [Salt recipe](../examples/salt-patterns/README.md). [PlantUML Salt](https://plantuml.com/salt) · [PlantUML preprocessing](https://plantuml.com/preprocessing) · [SVG reference](https://developer.mozilla.org/en-US/docs/Web/SVG) · [CSS grid layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)
+Use Salt for a static sketch of standard controls, pane relationships, and alternate screen states. It suits source-controlled Markdown, where a small text edit should update both a pane sketch and the larger page. Start from the closest [Salt recipe](../examples/salt-patterns/README.md).
+
+Use something else when Salt cannot answer the question. Use plain SVG when exact geometry or overlays drive the decision. Use a local HTML/CSS prototype when the review needs natural reflow, scroll, or interaction. Use a PlantUML activity or sequence diagram for behavior across steps.
+
+Links: [PlantUML Salt](https://plantuml.com/salt) · [PlantUML preprocessing](https://plantuml.com/preprocessing) · [SVG reference](https://developer.mozilla.org/en-US/docs/Web/SVG) · [CSS grid layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)
 
 ## Select the level of detail
 
@@ -23,9 +27,44 @@ Inventory the controls before drawing. For a control without a Salt primitive, c
 
 ## Reuse sources across pane and screen renders
 
-Put a reused pane in a local `.iuml` procedure. Keep a small `.puml` wrapper for a standalone pane render and use the same include in the full screen. Compose source grids and render the whole screen once. This keeps the layout readable in diffs and the labels consistent across views. Prefer a single self-contained `.puml` when the pane is used once.
+Put a reused pane in a local `.iuml` procedure. Keep a small `.puml` wrapper for a standalone pane render and use the same include in the full screen. Compose source grids and render the whole screen once. This keeps the layout readable in diffs and the labels consistent across views. Prefer a single self-contained `.puml` when the pane is used once. The recipes are all single files; the example below shows the procedure form.
 
-A procedure can take an optional suffix, for example to open the cell where a second pane begins. On PlantUML 1.2026.9, putting two multiline procedure calls on the same source line left the second call as visible text. Emit the grid boundary with the first procedure, then invoke the second on a separate line. Review the SVG for literal procedure names as well as syntax errors. [PlantUML preprocessing](https://plantuml.com/preprocessing)
+A procedure can take an optional suffix, for example to open the cell where a second pane begins. Put each multiline procedure call on its own source line. Two calls on one line leave the second as visible text. This was observed on PlantUML 1.2026.9; recheck it after upgrading.
+
+```text
+' panes.iuml
+!procedure $list($suffix="")
+{+
+  Files
+  "report.md"
+}$suffix
+!endprocedure
+!procedure $detail()
+{+
+  Details
+  [Open]
+}
+!endprocedure
+
+' Wrong: the SVG shows the text "$detail()".
+@startsalt
+!include panes.iuml
+{
+$list(" | ") $detail()
+}
+@endsalt
+
+' Right: the second call has its own line.
+@startsalt
+!include panes.iuml
+{
+$list(" | ")
+$detail()
+}
+@endsalt
+```
+
+Review the SVG for literal procedure names as well as syntax errors, using the label check in [render fixes](render-fixes.md#when-the-render-fails).
 
 ## Render and review
 

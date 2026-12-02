@@ -15,7 +15,7 @@ store --> sidebar : loads counts on open
 @enduml
 ```
 
-**Deployment.** Name the hosts and processes that change, and what runs where.
+**Deployment.** Name the hosts and processes that change, and what runs where. This generic form needs no icons. For cloud resources, vendor icons or messaging, start from the [packaged examples](../examples/) instead.
 
 ```plantuml
 @startuml
@@ -29,7 +29,7 @@ skill --> jar : runs with java
 @enduml
 ```
 
-**Dependencies over time.** Use a gantt chart when dates or durations matter. Put deliverables on bars and prerequisites on links.
+**Dependencies over time.** Use a gantt chart when dates or durations matter. Each bar is a deliverable. A `starts at [A]'s end` line records each prerequisite.
 
 ```plantuml
 @startgantt
@@ -39,4 +39,15 @@ skill --> jar : runs with java
 @endgantt
 ```
 
-When dates do not matter, draw a component or activity diagram instead. Put deliverables on the nodes and prerequisites on the arrows, and mark the next task that can start.
+When dates do not matter, draw a component diagram instead. Put deliverables on the nodes and prerequisites on the arrows. Mark the next task that can start with a stereotype and a color.
+
+```plantuml
+@startuml
+left to right direction
+component "Parser" as parser
+component "CLI" as cli <<next>> #LightGreen
+component "Release" as release
+parser --> cli : done, unblocks
+cli --> release : needed before
+@enduml
+```

@@ -24,7 +24,7 @@ When a planner or Agent Practice Architecture calls this skill, use its reader q
 
 Use the names the person recognizes. For a builder, use labels they can find in the code, CLI, issue or design brief. Keep one question per picture. Trace claims about current behavior to named sources and record them in PlantUML comments. Label a proposal, hypothesis, or example as such **inside the picture**. For a diagnosis, distinguish what the trace shows from a cause still being tested. For a design choice, use the same inputs and terms in each option.
 
-For deployment, cloud, enterprise architecture and messaging diagrams, start with the [packaged examples](examples/). Replace example entities and connections with ones supported by the caller’s evidence.
+For cloud, vendor-icon, enterprise architecture and messaging diagrams, start with the [packaged examples](examples/). For a generic host and process layout, use the deployment form in [notation](references/notation.md). Replace example entities and connections with ones supported by the caller’s evidence.
 
 Render with the [bundled PlantUML launcher](scripts/plantuml). Set `skill_dir` to the absolute directory containing this SKILL.md and run the launcher from the caller’s working directory. With mise available, first use can download the pinned Java and Graphviz runtimes. If downloads are restricted, provision them before rendering.
 
@@ -39,6 +39,6 @@ For a lasting guide or handoff, put the same material where the reader will look
 ## References
 
 - [Notation](references/notation.md) for data flow, deployment and dependency pictures. The [diagram guide](../illustrate-doc/references/diagram-guide.md) covers C4, sequence, activity and state.
-- [Salt wireframes](references/salt-wireframes.md) and 11 [Salt recipes](examples/salt-patterns/README.md) for screens and controls.
+- [Salt wireframes](references/salt-wireframes.md) and the [Salt recipes](examples/salt-patterns/README.md) for screens and controls.
 - [Render fixes](references/render-fixes.md) for a picture that is too wide, crowded or overlapping, or a render that fails.
 - [Worked examples](references/worked-examples.md): revising a preview after the person chooses, and tracing a recovery across sessions.

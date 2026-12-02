@@ -1,6 +1,6 @@
 # Salt component recipes
 
-The recipes use a fictional document library. Copy the closest `.puml` recipe and adapt its content to your product. To regenerate the SVGs, run `"$skill_dir/scripts/plantuml" -nometadata -tsvg *.puml` from this directory, with `skill_dir` set to the explain-with-plantuml skill directory. The [Salt guide](../../references/salt-wireframes.md) explains how to compose and review them. Put reusable regions in local `.iuml` procedures when a pane and a full screen share them.
+The recipes use a fictional document library. Copy the closest `.puml` recipe and adapt its content to your product. To regenerate the SVGs, run `"$skill_dir/scripts/plantuml" -nometadata -tsvg *.puml` from this directory, with `skill_dir` set to the explain-with-plantuml skill directory. The [Salt guide](../../references/salt-wireframes.md) explains how to compose and review them. Put reusable regions in local `.iuml` procedures when a pane and a full screen share them. Every recipe here is a single file; the Salt guide shows the procedure form.
 
 | Recipe | Native widgets and compositions | Files |
 | --- | --- | --- |

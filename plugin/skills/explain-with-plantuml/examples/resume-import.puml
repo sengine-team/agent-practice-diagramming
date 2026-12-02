@@ -1,7 +1,6 @@
 @startuml
-' Inputs: agent-practice-architecture/plugin/skills/design-a-user-flow/examples/salt-patterns/
-' README.md, "Find an interrupted import after relaunch", and resume-and-conflict.puml.
-' agent-practice-building/docs/diagrams/salt-patterns/README.md, "Task recovery across sessions".
+' Inputs: references/worked-examples.md, "Trace a recovery across sessions",
+' and the resume and conflict states in examples/salt-patterns/.
 skinparam backgroundColor #FAFAF8
 title Proposed flow: find an interrupted import after relaunch
 start

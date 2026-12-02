@@ -7,7 +7,7 @@
 | Which path should I take? | Activity or decision flow | The actual predicate, labels on each exit, and where each path ends or rejoins |
 | When can this object change status? | State transition | One object's stable states, the event or guard on each transition, and any retry or terminal state |
 
-**C4.** Start at system context for people and external systems. Zoom to containers for separately runnable applications or data stores. Zoom to components for responsibilities inside one container. Code-level detail belongs only where it answers the question. Label relationships with verbs and add protocols only where the source identifies them. Reuse names across levels. The bundled JAR supplies the C4 includes. For a deployment, cloud resource or messaging question, use the [architecture examples](../../explain-with-plantuml/examples/). For data flow, deployment and dependency notation, see [notation](../../explain-with-plantuml/references/notation.md).
+**C4.** Start at system context for people and external systems. Zoom to containers for separately runnable applications or data stores. Zoom to components for responsibilities inside one container. Code-level detail belongs only where it answers the question. Label relationships with verbs and add protocols only where the source identifies them. Reuse names across levels. The bundled JAR supplies the C4 includes. For cloud resources, vendor icons or messaging, use the [architecture examples](../../explain-with-plantuml/examples/). For data flow, a generic host and process deployment, or dependencies, see [notation](../../explain-with-plantuml/references/notation.md).
 
 ```plantuml
 @startuml
@@ -60,9 +60,9 @@ These small examples illustrate notation. Check each claim anew for the document
 
 A builder asks whether cleanup can delete a directory while a test is using it. The inputs are two actors, one marked directory, and two possible times for a cleanup attempt. A state diagram could show which directories qualify for deletion. Choose a sequence here because the builder needs to see what happens when the wrapper and cleaner both want the same directory.
 
-In the source checkout only, read `scripts/with-build-scratch` and `scripts/clean-build-scratch`. The wrapper acquires the lock before it writes the marker. A cleaner that finds the lock busy skips that directory. Draw a second cleanup attempt after release. Show the cleaner acquiring the lock and checking directory identity, owner and marker before removal. An arrow directly from “test exits” to “delete” would promise automatic cleanup.
+In the source repository, not the installed plugin, read `scripts/with-build-scratch` and `scripts/clean-build-scratch`. The wrapper acquires the lock before it writes the marker. A cleaner that finds the lock busy skips that directory. Draw a second cleanup attempt after release. Show the cleaner acquiring the lock and checking directory identity, owner and marker before removal. An arrow directly from “test exits” to “delete” would promise automatic cleanup.
 
-Check the prediction against `tests/check-scratch.sh`, also in the source checkout only. One run has finished while an outer and an inner run are active. The same cleanup invocation removes the finished directory and leaves both active directories with their markers. That mixed outcome checks whether the picture makes clear that the cleaner tries each directory separately. The worked sequence is in `examples/builder-discussion/cleanup-lock.puml` in the source checkout.
+Check the prediction against `tests/check-scratch.sh`, also in the source repository. One run has finished while an outer and an inner run are active. The same cleanup invocation removes the finished directory and leaves both active directories with their markers. That mixed outcome checks whether the picture makes clear that the cleaner tries each directory separately. The worked sequence is in `examples/builder-discussion/cleanup-lock.puml` in the source repository.
 
 ### Decide where a message trace ends
 

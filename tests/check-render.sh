@@ -34,7 +34,7 @@ guides)
 	done
 	;;
 notation)
-	for guide in illustrate-doc/references/diagram-guide.md:4 explain-with-plantuml/references/notation.md:3; do
+	for guide in illustrate-doc/references/diagram-guide.md:4 explain-with-plantuml/references/notation.md:4; do
 		rm -f "$work"/*.puml "$work"/*.svg
 		awk -v dir="$work" -v want="${guide##*:}" '
 			/^```plantuml$/ {file=dir "/" ++n ".puml"; next}
