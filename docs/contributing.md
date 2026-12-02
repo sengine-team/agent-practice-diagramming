@@ -14,7 +14,7 @@ mise -E dev exec -- just test
 mise -E dev exec -- just lint
 ```
 
-The development profile includes ShellSpec, Perl 5, jq, xmllint, rsvg-convert, shfmt, and ShellCheck. The tests cover example rendering, marketplace manifests, shell installation, renderer setup, and scratch cleanup. To focus a test, use `mise -E dev exec -- just test --filter 'scratch cleanup'`.
+The development profile includes ShellSpec, jq, xmllint, rsvg-convert, shfmt, and ShellCheck. The tests cover example rendering, marketplace manifests, shell installation, renderer setup, and scratch cleanup. To focus a test, use `mise -E dev exec -- just test --filter 'scratch cleanup'`.
 
 ## Run the full check
 
@@ -30,6 +30,6 @@ mise -E dev exec -- just ci
 
 Tests use the normal temporary directory by default. To use an existing writable directory on another disk, set `BUILD_SCRATCH_ROOT` in an ignored `.env.just`. Each run holds a lock on its own directory.
 
-`just clean` removes marked, completed runs for this project. With no scratch setting, it has nothing to remove. Cleanup uses a Perl file lock and keeps the file walk on the same filesystem.
+`just clean` removes marked, completed runs for this project. With no scratch setting, it has nothing to remove. The scripts are shared copies from Agent Practice Builds. Each run holds a `flock` lock on its directory, and cleanup skips any run whose lock is busy or whose marker names another project. Removal stays on one filesystem.
 
 See the [repository instructions](../AGENTS.md), [writing style](process/writing-style.md), and [issue guide](issues/README.md) before changing indexed docs or opening an issue.

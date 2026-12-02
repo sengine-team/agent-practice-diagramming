@@ -60,9 +60,9 @@ These small examples illustrate notation. Check each claim anew for the document
 
 A builder asks whether cleanup can delete a directory while a test is using it. The inputs are two actors, one marked directory, and two possible times for a cleanup attempt. A state diagram could show which directories qualify for deletion. Choose a sequence here because the builder needs to see what happens when the wrapper and cleaner both want the same directory.
 
-In this repository, read `scripts/lib/scratch-lock.pl` in run and clean modes. The wrapper acquires the lock before it creates the markers. A cleaner that finds the lock busy skips that directory. Draw a second cleanup attempt after release. Show the cleaner acquiring the lock and checking directory identity, owner and marker before removal. An arrow directly from “test exits” to “delete” would promise automatic cleanup.
+In the source checkout only, read `scripts/with-build-scratch` and `scripts/clean-build-scratch`. The wrapper acquires the lock before it writes the marker. A cleaner that finds the lock busy skips that directory. Draw a second cleanup attempt after release. Show the cleaner acquiring the lock and checking directory identity, owner and marker before removal. An arrow directly from “test exits” to “delete” would promise automatic cleanup.
 
-Check the prediction against `tests/check-scratch.sh`. One run has finished while an outer and an inner run are active. The same cleanup invocation removes the finished directory and leaves both active directories with their markers. That mixed outcome checks whether the picture makes clear that the cleaner tries each directory separately. The worked sequence is in `examples/builder-discussion/cleanup-lock.puml` in the source checkout.
+Check the prediction against `tests/check-scratch.sh`, also in the source checkout only. One run has finished while an outer and an inner run are active. The same cleanup invocation removes the finished directory and leaves both active directories with their markers. That mixed outcome checks whether the picture makes clear that the cleaner tries each directory separately. The worked sequence is in `examples/builder-discussion/cleanup-lock.puml` in the source checkout.
 
 ### Decide where a message trace ends
 

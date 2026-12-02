@@ -4,7 +4,7 @@
 '   justfile: ci -> check -> lint, test, docs, agent-practice-sprawl.
 '   justfile test: scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --shell "${TEST_SHELL:-sh}".
 '   scripts/with-build-scratch: runs directly without BUILD_SCRATCH_ROOT, otherwise
-'     makes a run directory and calls scripts/lib/scratch-lock.pl run.
+'     makes a marked run directory and holds flock on it while the tests run.
 '   tests/agent-practice-diagramming_spec.sh: nine examples, including setup-plantuml --check.
 '   tests/check-render.sh, check-runtime.sh, check-setup.sh, check-install.sh, check-manifests.sh, check-scratch.sh.
 '   agent-practice-sprawl.toml [growth] mode = "observe"; justfile passes --no-update.
@@ -17,12 +17,12 @@ Person(dev, "Maintainer")
 
 System_Boundary(checkout, "Checkout") {
   Component(gate, "just ci", "justfile", "Runs check: lint, test, docs, agent-practice-sprawl")
-  Component(scratch, "scripts/with-build-scratch", "sh and Perl", "Runs tests in a locked scratch directory")
+  Component(scratch, "scripts/with-build-scratch", "sh and flock", "Runs tests in a locked scratch directory")
   Component(spec, "tests/", "ShellSpec", "Spec runs check-*.sh in POSIX sh")
   Component(shipped, "Shipped parts", "install.sh, catalogs, plugin/", "Launcher, setup, runtime, skills")
   Component(docs, "Markdown docs", "Agent Practice Docs", "Frontmatter and links")
 }
-System_Ext(lint, "shfmt, ShellCheck, perl -c", "Static shell and Perl checks")
+System_Ext(lint, "shfmt, ShellCheck", "Static shell checks")
 System_Ext(apd, "agent-practice-docs", "check --strict")
 System_Ext(sprawl, "agent-practice-sprawl", "Observe mode, reports only")
 

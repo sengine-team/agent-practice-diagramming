@@ -99,13 +99,13 @@ The launcher trusts the committed JAR and does not hash it. Git history is what 
 
 `just ci` runs `just check`, which runs four recipes in order. The repo has no hosted CI configuration, so this local command is the gate. The [contributor guide](../contributing.md) lists the tool versions and setup.
 
-1. **`just lint`** runs `shfmt -ln posix` and `shellcheck -s sh` on the installer, scripts, launcher and tests. It also runs `perl -c` on the scratch lock.
+1. **`just lint`** runs `shfmt -ln posix` and `shellcheck -s sh` on the installer, scripts, launcher and tests.
 2. **`just test`** runs ShellSpec through [`scripts/with-build-scratch`](../../scripts/with-build-scratch). The [spec](../../tests/agent-practice-diagramming_spec.sh) has nine examples. They cover renders, manifests, install, setup, runtime selection and scratch cleanup.
 3. **`just docs`** runs `agent-practice-docs check --strict` on the indexed Markdown.
 4. **`just agent-practice-sprawl`** compares source size with the committed baseline. [`agent-practice-sprawl.toml`](../../agent-practice-sprawl.toml) sets observe mode, so budget findings print but do not fail the gate.
 
 The render test compares fresh renders only for the images in the README, the usage guide and the Field Notes examples. The diagrams on this page are not part of that test.
 
-![C4 view of just ci. The maintainer runs just ci. It runs shfmt, ShellCheck and perl -c for just lint, and agent-practice-docs check --strict on the Markdown docs for just docs. just agent-practice-sprawl runs in observe mode and only reports. just test runs through scripts/with-build-scratch, which starts ShellSpec in a locked scratch directory. The tests render, install with stub hosts and check manifests against the shipped parts. check-scratch.sh also tests the scratch cleanup.](diagrams/check-gate.svg)
+![C4 view of just ci. The maintainer runs just ci. It runs shfmt and ShellCheck for just lint, and agent-practice-docs check --strict on the Markdown docs for just docs. just agent-practice-sprawl runs in observe mode and only reports. just test runs through scripts/with-build-scratch, which starts ShellSpec in a locked scratch directory. The tests render, install with stub hosts and check manifests against the shipped parts. check-scratch.sh also tests the scratch cleanup.](diagrams/check-gate.svg)
 
 [Diagram source](diagrams/check-gate.puml)

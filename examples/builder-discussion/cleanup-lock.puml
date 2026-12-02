@@ -1,5 +1,5 @@
 @startuml
-' agent-practice-diagramming scripts/with-build-scratch and scripts/lib/scratch-lock.pl lock before marking and running.
+' agent-practice-diagramming scripts/with-build-scratch holds flock on the run directory, then writes the marker and runs.
 ' scripts/clean-build-scratch: a busy directory fails the nonblocking lock and is skipped.
 ' Removal also checks owner, marker and locked directory identity.
 ' tests/check-scratch.sh exercises nested active runs and a completed run.

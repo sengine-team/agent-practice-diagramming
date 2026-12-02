@@ -31,7 +31,6 @@ test *ARGS:
 lint:
     shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
     shellcheck -s sh install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
-    perl -c scripts/lib/scratch-lock.pl
 
 # Check the documentation graph.
 docs:
@@ -49,4 +48,4 @@ ci: check
 
 # Remove completed agent-practice-diagramming runs from the configured scratch directory.
 clean:
-    @scripts/clean-build-scratch
+    @scripts/clean-build-scratch agent-practice-diagramming

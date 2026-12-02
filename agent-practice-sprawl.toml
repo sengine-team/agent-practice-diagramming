@@ -41,8 +41,8 @@ owns = "Explain plans and systems visually in conversation, illustrate passages,
 [[module]]
 name = "scratch"
 paths = ["scripts/**"]
-budget_lines = 68
-reason = "Initial measured scope with room for corrections."
+budget_lines = 140
+reason = "Owner approved 140 on 2026-12-02: shared Agent Practice Builds scratch scripts replace the Perl lock helper."
 owns = "Isolate test runs and reclaim finished scratch directories."
 
 [[module]]
