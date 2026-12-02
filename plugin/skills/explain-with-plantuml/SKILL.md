@@ -18,7 +18,7 @@ When a planner or Agent Practice Architecture calls this skill, use its reader q
 | Which call happens first? Why did this run fail? | A sequence from one trace. Show the first unexpected event. Include a reply only when one exists. |
 | Which path runs? What happens on retry? | An activity diagram with the actual guards, or a state diagram for one object's lifetime. |
 | Where would this run after rollout? | A deployment view naming the processes and hosts that change. |
-| How would a builder use the proposed tool? | A Salt wireframe with the controls, command or output needed for one task. |
+| How would a builder use the proposed tool? | A [Salt wireframe](references/salt-wireframes.md) with the controls, command or output needed for one task. |
 | Which design should we build? | Comparable views of the same scenario. Label the changed relationship, its consequence, and the decision still open. |
 | What can the next builder start now? | A dependency diagram with deliverables on nodes, prerequisites on arrows, and the next unblocked task. Use a timeline when dates matter. |
 
@@ -28,7 +28,7 @@ For deployment, cloud, enterprise architecture and messaging diagrams, start wit
 
 Render with the [bundled PlantUML launcher](scripts/plantuml). Set `skill_dir` to the absolute directory containing this SKILL.md and run the launcher from the caller’s working directory. With mise available, first use can download the pinned Java and Graphviz runtimes. If downloads are restricted, provision them before rendering.
 
-For a chat answer, use a temporary artifact the person can open. For project documentation, keep the source and image together in the project’s diagram directory. Write an editable `.puml` and render it locally, for example with `"$skill_dir/scripts/plantuml" -failfast2 -tsvg cleanup.puml`. Use local or bundled includes. Check the command's exit status and open the image from this run at the width the reader will see. Follow the arrows, read the labels, and answer the original question from the picture. Repair and render again if a reader would have to guess.
+For a chat answer, use a temporary artifact the person can open. For project documentation, keep the source and image together in the project’s diagram directory. Write an editable `.puml` and render it locally, for example with `"$skill_dir/scripts/plantuml" -failfast2 -tsvg cleanup.puml`. Use local or bundled includes. Check the command's exit status and open the image from this run at the width the reader will see. Follow the arrows, read the labels, and answer the original question from the picture. Repair and render again if a reader would have to guess; [render fixes](references/render-fixes.md) lists the layout changes for each problem.
 
 If an optional visual cannot be rendered or inspected, answer the question in text so the caller can continue. If a required image cannot be rendered or inspected, report the failed command or unavailable check and mark delivery incomplete. An explicit request to render makes the image required. Link any editable source as a draft. A pre-existing image cannot verify the current render. Run `"$skill_dir/scripts/setup-plantuml" --check-bundled` to render a C4 probe with the skill’s launcher. Use `"$skill_dir/scripts/plantuml" -testdot` to check its Graphviz connection. Run setup without `--check` only when installation is authorized.
 
@@ -36,16 +36,9 @@ In chat, show the picture in the reply when supported. Otherwise link the image 
 
 For a lasting guide or handoff, put the same material where the reader will look for it. An existing document is optional. Use `illustrate-doc` directly when the caller wants an image embedded beside a named passage.
 
-### Revise a preview after the person chooses
+## References
 
-“Group my trip photos by day. Show me first.” Use one input, `Downloads/beach.jpg`, dated July 12. Both options put a photo under `Trip/July 12`. A picture of that folder alone makes the options look identical. Include Downloads in each outcome. Copying keeps the original there and creates a second file. Moving leaves one file in the dated folder and removes it from Downloads.
-
-“Keep the originals. Call the new folder Holiday.” Those words settle two choices. Replace the comparison with a preview that shows `Downloads/beach.jpg` still present and a copy at `Holiday/July 12/beach.jpg`. Read back both paths. A preview showing only the new folder would verify the rename while leaving the person's main concern unanswered. The source checkout pairs the two views in `examples/agent-conversation/photo-choice.puml` and `examples/agent-conversation/photo-plan.puml`.
-
-### Trace a recovery across sessions
-
-When a caller supplies a recovery wireframe, start the trace at the screen the person can actually reach after relaunch. In the [interrupted import example](examples/resume-import.svg), the person opens the library without a job link. Showing an interrupted row in Recent imports costs a row of screen space and lets them find import 042 without remembering its ID. A wireframe can show the Resume button. Use a flow when the question is how someone finds the job and checks what survived.
-
-To try the design exercise, open the linked SVG and follow the arrows from relaunch. Import 042 has three files. A has saved, B needs a replacement source, and C is waiting. Find the route back to the interrupted job, the count before resume, and the point where the person selects B. Use the [editable source](examples/resume-import.puml) to revise the flow if a step is missing.
-
-To test the proposed behavior in a product, prepare the interrupted job, a readable replacement for B, and a way to inspect saved item IDs. Follow the diagram. Before resuming, confirm that A appears once and record its ID. After completion, expect A, B and C once each, with A’s original ID. A total of three could also describe A, A and C. If IDs are inaccessible, check the names and counts and report that identity preservation remains unverified.
+- [Notation](references/notation.md) for data flow, deployment and dependency pictures. The [diagram guide](../illustrate-doc/references/diagram-guide.md) covers C4, sequence, activity and state.
+- [Salt wireframes](references/salt-wireframes.md) and 11 [Salt recipes](examples/salt-patterns/README.md) for screens and controls.
+- [Render fixes](references/render-fixes.md) for a picture that is too wide, crowded or overlapping, or a render that fails.
+- [Worked examples](references/worked-examples.md): revising a preview after the person chooses, and tracing a recovery across sessions.

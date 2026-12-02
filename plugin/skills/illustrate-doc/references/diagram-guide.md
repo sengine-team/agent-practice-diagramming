@@ -7,7 +7,7 @@
 | Which path should I take? | Activity or decision flow | The actual predicate, labels on each exit, and where each path ends or rejoins |
 | When can this object change status? | State transition | One object's stable states, the event or guard on each transition, and any retry or terminal state |
 
-**C4.** Start at system context for people and external systems. Zoom to containers for separately runnable applications or data stores. Zoom to components for responsibilities inside one container. Code-level detail belongs only where it answers the question. Label relationships with verbs and add protocols only where the source identifies them. Reuse names across levels. The bundled JAR supplies the C4 includes. For a deployment, cloud resource or messaging question, use the [architecture examples](../../explain-with-plantuml/examples/).
+**C4.** Start at system context for people and external systems. Zoom to containers for separately runnable applications or data stores. Zoom to components for responsibilities inside one container. Code-level detail belongs only where it answers the question. Label relationships with verbs and add protocols only where the source identifies them. Reuse names across levels. The bundled JAR supplies the C4 includes. For a deployment, cloud resource or messaging question, use the [architecture examples](../../explain-with-plantuml/examples/). For data flow, deployment and dependency notation, see [notation](../../explain-with-plantuml/references/notation.md).
 
 ```plantuml
 @startuml

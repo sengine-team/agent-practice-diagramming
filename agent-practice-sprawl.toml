@@ -25,6 +25,13 @@ reason = "Verify and run the bundled PlantUML release with the selected Java and
 owns = "Verify the active renderer and install a working PlantUML command when needed."
 
 [[module]]
+name = "skill-references"
+paths = ["plugin/skills/*/references/**", "plugin/skills/*/examples/**/*.md"]
+budget_lines = 250
+reason = "Owner approved 250 on 2026-12-01: on-demand references load only when a skill needs them."
+owns = "Notation, render fixes, Salt wireframes and worked examples that skills load on demand."
+
+[[module]]
 name = "skills"
 paths = ["plugin/skills/**"]
 budget_lines = 120

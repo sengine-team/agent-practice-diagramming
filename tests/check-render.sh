@@ -5,7 +5,7 @@ trap 'rm -rf "$work"' 0
 case $1 in
 bundle)
 	cp -R plugin/skills/explain-with-plantuml "$work/installed skill"
-	cp examples/field-notes/diagrams/*.puml "$work/installed skill/examples/"*.puml "$work/"
+	cp examples/field-notes/diagrams/*.puml "$work/installed skill/examples/"*.puml "$work/installed skill/examples/salt-patterns/"*.puml "$work/"
 	cd "$work"
 	"./installed skill/scripts/plantuml" -version >version.txt
 	grep -Fq "PlantUML version 1.2026.9 " version.txt
@@ -34,14 +34,17 @@ guides)
 	done
 	;;
 notation)
-	awk -v dir="$work" '
-		/^```plantuml$/ {file=dir "/" ++n ".puml"; next}
-		/^```$/ {if(file) close(file); file=""; next}
-		file {print > file}
-		END {if(n!=4) exit 1}
-	' plugin/skills/illustrate-doc/references/diagram-guide.md
-	plantuml -failfast2 -tsvg "$work"/*.puml
-	for n in 1 2 3 4; do rsvg-convert -o "$work/$n.png" "$work/$n.svg"; done
+	for guide in illustrate-doc/references/diagram-guide.md:4 explain-with-plantuml/references/notation.md:3; do
+		rm -f "$work"/*.puml "$work"/*.svg
+		awk -v dir="$work" -v want="${guide##*:}" '
+			/^```plantuml$/ {file=dir "/" ++n ".puml"; next}
+			/^```$/ {if(file) close(file); file=""; next}
+			file {print > file}
+			END {if(n!=want) exit 1}
+		' "plugin/skills/${guide%:*}"
+		plantuml -failfast2 -tsvg "$work"/*.puml
+		for svg in "$work"/*.svg; do rsvg-convert -o "${svg%.svg}.png" "$svg"; done
+	done
 	;;
 *) exit 2 ;;
 esac
