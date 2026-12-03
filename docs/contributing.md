@@ -24,7 +24,7 @@ Put `agent-practice-docs` and `agent-practice-sprawl` on PATH. This checkout use
 mise -E dev exec -- just ci
 ```
 
-`just ci` and `just check` both run lint, tests, the strict Agent Practice Docs check, and Agent Practice Sprawl against the committed baseline. This repo uses Agent Practice Sprawl in observe mode, so budget findings appear in the output without failing the gate. For related recipe and scratch conventions, see the [Agent Practice Builds manual](https://github.com/sengine-team/agent-practice-builds/blob/main/docs/manual.md).
+`just ci` and `just check` both run lint, tests, the strict Agent Practice Docs check, and Agent Practice Sprawl against the committed baseline. This repo uses Agent Practice Sprawl in observe mode, so budget findings appear in the output without failing the gate. Module budgets change only with owner approval; the [tests budget plan](plans/2026-12-02-tests-budget.md) records the latest one. For related recipe and scratch conventions, see the [Agent Practice Builds manual](https://github.com/sengine-team/agent-practice-builds/blob/main/docs/manual.md).
 
 ## Put temporary test files on another disk
 
