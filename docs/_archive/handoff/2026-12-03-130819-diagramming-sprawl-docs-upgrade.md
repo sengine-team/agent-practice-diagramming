@@ -1,19 +1,21 @@
 ---
-kind: handoff
-status: "active"
-created: "2026-12-03T13:08:20Z"
+kind: archive
+status: retired
 created_at: "2026-12-03T13:08:20Z"
 owner: "agent:claude"
 branch: "main"
 scope: "diagramming-sprawl-docs-upgrade"
 worktree: "/mnt/work/projects/agent-practice-diagramming"
 base_commit: "5d66a73"
-supersedes: ""
 handoff_reason: "user_requested"
 host: "claude-code"
+created: "2026-12-03T13:08:20Z"
+last_verified: "2026-12-06"
 ---
 
 # Handoff: Agent Practice Sprawl and Docs upgrade, references and shared scratch scripts
+
+> **Retired on 2026-12-06: the work is complete and no successor handoff was needed.** Its commits, up to `18e690b`, are on `origin/main`. The two follow-ups it lists outside this repo were offered but never requested.
 
 ## Goal
 
