@@ -104,7 +104,7 @@ The launcher trusts the committed JAR and does not hash it. Git history is what 
 3. **`just docs`** runs `agent-practice-docs check --strict` on the indexed Markdown.
 4. **`just agent-practice-sprawl`** compares source size with the committed baseline. [`agent-practice-sprawl.toml`](../../agent-practice-sprawl.toml) sets observe mode, so budget findings print but do not fail the gate.
 
-The render test compares fresh renders only for the images in the README, the usage guide and the Field Notes examples. The diagrams on this page are not part of that test.
+The render test re-renders every linked image in the README, the usage guide, this page and the Field Notes examples. It fails when a fresh render's text labels differ from the committed SVG, so edit a `.puml` here and re-render its SVG in the same change.
 
 ![C4 view of just ci. The maintainer runs just ci. It runs shfmt and ShellCheck for just lint, and agent-practice-docs check --strict on the Markdown docs for just docs. just agent-practice-sprawl runs in observe mode and only reports. just test runs through scripts/with-build-scratch, which starts ShellSpec in a locked scratch directory. The tests render, install with stub hosts and check manifests against the shipped parts. check-scratch.sh also tests the scratch cleanup.](diagrams/check-gate.svg)
 
