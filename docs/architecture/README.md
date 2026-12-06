@@ -1,14 +1,14 @@
 ---
 kind: architecture
 status: active
-last_verified: 2026-12-01
+last_verified: 2026-12-06
 ---
 
 # How Agent Practice Diagramming fits together
 
 Agent Practice Diagramming is one plugin folder that four agent hosts can load. Inside it, three skills decide what to draw, and one shell launcher turns PlantUML source into SVG with the bundled JAR. Java and Graphviz come from mise or from the system. The rest of the checkout installs, checks, tests or documents the plugin.
 
-The pictures below use [C4](https://c4model.com/) for structure and PlantUML activity diagrams for the flows. C4 draws a system at fixed zoom levels: its context first, then the parts inside it. Each picture links to its `.puml` source, and comments in the source name the files and lines behind each box and arrow.
+The pictures below use [C4](https://c4model.com/) for structure and PlantUML activity diagrams for the flows. C4 draws a system at fixed zoom levels: its context first, then the parts inside it. Each picture links to its `.puml` source, and comments in the source name the files and recipes behind each box and arrow.
 
 ## Agent Index
 
