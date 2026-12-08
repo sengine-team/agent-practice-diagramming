@@ -1,5 +1,5 @@
 [growth]
-mode = "observe"
+mode = "enforce"
 dup_min_lines = 8
 source = ["plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
