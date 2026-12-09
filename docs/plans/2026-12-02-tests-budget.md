@@ -29,7 +29,7 @@ Raise the `tests` budget again only with new owner approval.
 ## Complexity budget
 
 | Item | Budget | Planned | Over by | Reason |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | New modules or packages | 0 | 0 | 0 | |
 | New external services or daemons | 0 | 0 | 0 | |
 | New protocols or wire formats | 0 | 0 | 0 | |

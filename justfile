@@ -29,8 +29,63 @@ test *ARGS:
 
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:
-    shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
-    shellcheck -s sh install.sh scripts/clean-build-scratch scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shellcheck -s sh install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+
+# Check justfile and TOML formatting.
+format-check-config: format-check-just-config format-check-toml-config
+
+# Lint Markdown, TOML and YAML.
+lint-config: lint-md-config lint-toml-config lint-yaml-config
+
+format-check-just-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*justfile' '*Justfile' '*.just')
+    [ "$#" -gt 0 ] || { echo "no justfiles; skipping"; exit 0; }
+    for f in "$@"; do just --unstable --fmt --check --justfile "$f"; done
+
+format-check-toml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.toml')
+    [ "$#" -gt 0 ] || { echo "no TOML files; skipping"; exit 0; }
+    command -v taplo >/dev/null || { echo "install taplo" >&2; exit 1; }
+    taplo fmt --check "$@"
+
+lint-toml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.toml')
+    [ "$#" -gt 0 ] || { echo "no TOML files; skipping"; exit 0; }
+    command -v taplo >/dev/null || { echo "install taplo" >&2; exit 1; }
+    taplo lint "$@"
+
+lint-md-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.md')
+    [ "$#" -gt 0 ] || { echo "no Markdown files; skipping"; exit 0; }
+    command -v markdownlint-cli2 >/dev/null || { echo "install markdownlint-cli2" >&2; exit 1; }
+    markdownlint-cli2 "$@"
+
+lint-yaml-config:
+    #!/bin/sh
+    set -euf
+    IFS='
+    '
+    set -- $(git -c core.quotepath=off ls-files -- '*.yml' '*.yaml')
+    [ "$#" -gt 0 ] || { echo "no YAML files; skipping"; exit 0; }
+    command -v yamllint >/dev/null || { echo "install yamllint" >&2; exit 1; }
+    yamllint --strict "$@"
 
 # Check the documentation graph.
 docs:
@@ -41,7 +96,7 @@ agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
 # Run all repository checks.
-check: lint test docs agent-practice-sprawl
+check: format-check-config lint lint-config test docs agent-practice-sprawl
 
 # Full CI gate.
 ci: check
@@ -49,3 +104,11 @@ ci: check
 # Remove completed agent-practice-diagramming runs from the configured scratch directory.
 clean:
     @scripts/clean-build-scratch agent-practice-diagramming
+
+# Copy .env.just into each new git worktree of this checkout (idempotent).
+install-worktree-hook:
+    #!/bin/sh
+    set -eu
+    cmd='m=$(git worktree list --porcelain | sed -n "1s/^worktree //p"); f="$m/scripts/copy-build-scratch-env"; test ! -f "$f" || sh "$f"'
+    git config --local hook.build-scratch-env.command "$cmd"
+    git config --local --replace-all hook.build-scratch-env.event post-checkout

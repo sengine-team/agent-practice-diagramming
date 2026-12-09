@@ -15,4 +15,3 @@ The recipes use a fictional document library. Copy the closest `.puml` recipe an
 | Folder access | Native picker handoff, access denial, and retained selection | [Source](folder-and-access.puml) · [Render](folder-and-access.svg) |
 | Hierarchical selection | Treegrid, mixed parent state, and scoped batch actions | [Source](treegrid-selection.puml) · [Render](treegrid-selection.svg) |
 | Interrupted work | Resumable import and stale edit with draft preservation | [Source](resume-and-conflict.puml) · [Render](resume-and-conflict.svg) |
-

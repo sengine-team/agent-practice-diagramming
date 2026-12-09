@@ -11,13 +11,13 @@ Return a short ranked list. For each candidate give the document and heading, a 
 
 The scan ends with recommendations. To illustrate a selected passage, pass its document and question to `illustrate-doc`.
 
-### Rank passages by the question left open
+## Rank passages by the question left open
 
 Suppose a reader of the fictional Field Notes manual asks, “Import finished. Where are my counts?” Compare two passages with their images hidden. The install passage gives a choice the reader can make from the first paragraph. A released version comes from the catalog. A team build loads from a folder. The import passage asks the reader to connect two events. The worker saves counts when the import finishes, but the editor displays them when the reader next opens the same notebook.
 
 For that question, rank the import passage first. A sequence can show who writes the counts and what triggers the later read. An install decision flow would help someone choosing a build, but it cannot answer when the counts appear. Now restore the images and follow the import sequence to the sidebar. If the existing picture and its text alternative both identify the notebook and the trigger, report the question as covered. Recommend a revision only if you can name the missing step.
 
-### Decide whether host differences need a diagram
+## Decide whether host differences need a diagram
 
 A reader asks which install command to run for their agent. In this checkout, scan the “Install the plugin” table in `docs/install.md` against the host cases in `install.sh`. The reader already knows their host and needs one copyable command. A four-branch diagram would repeat the lookup and leave the reader navigating from a box back to the command. Keep the table.
 

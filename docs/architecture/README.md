@@ -21,9 +21,9 @@ The pictures below use [C4](https://c4model.com/) for structure and PlantUML act
 
 A person asks an agent host a question, and the host runs a skill from this plugin. The supported hosts are Claude Code, Codex, Grok and Antigravity. To draw, the plugin needs a Java runtime and Graphviz `dot`. mise is optional. When it is on PATH, the launcher asks it for pinned versions: OpenJDK 21.0.13.1 and Graphviz 14.1.2, set in [`runtime/mise.toml`](../../plugin/skills/explain-with-plantuml/runtime/mise.toml).
 
-![C4 context view. A person asks an agent host a question and installs the plugin with install.sh. The installer registers the plugin through the host's plugin CLI. The host loads the skills and runs the launcher. The plugin looks up java and dot through mise, which installs both, and starts plantuml.jar on Java. Java calls Graphviz dot through GRAPHVIZ_DOT.](diagrams/system-context.svg)
+![C4 context view. A person asks an agent host a question and installs the plugin with install.sh. The installer registers the plugin through the host's plugin CLI. The host loads the skills and runs the launcher. The plugin looks up java and dot through mise, which installs both, and starts plantuml.jar on Java. Java calls Graphviz dot through GRAPHVIZ_DOT.](../diagrams/system-context.svg)
 
-[Diagram source](diagrams/system-context.puml)
+[Diagram source](../diagrams/system-context.puml)
 
 ## What a host loads from the checkout
 
@@ -37,17 +37,17 @@ The three skills are plain `SKILL.md` files.
 
 The first two skills render with [`scripts/plantuml`](../../plugin/skills/explain-with-plantuml/scripts/plantuml). [`scripts/setup-plantuml`](../../plugin/skills/explain-with-plantuml/scripts/setup-plantuml) checks a renderer or installs a standalone `plantuml` command. Both read from `runtime/`, which holds `plantuml.jar`, `mise.toml`, the license notices and the [`SOURCE`](../../plugin/skills/explain-with-plantuml/runtime/SOURCE) record.
 
-![C4 component view of the checkout. The person runs install.sh, which registers the plugin with the agent host. Claude Code and Codex read the marketplace catalogs, which point at plugin/. The host loads the skills. The skills render with scripts/plantuml, which runs plantuml.jar and reads mise.toml in runtime/. scripts/setup-plantuml probes the launcher with --check-bundled and copies the JAR and notices from runtime/.](diagrams/containers.svg)
+![C4 component view of the checkout. The person runs install.sh, which registers the plugin with the agent host. Claude Code and Codex read the marketplace catalogs, which point at plugin/. The host loads the skills. The skills render with scripts/plantuml, which runs plantuml.jar and reads mise.toml in runtime/. scripts/setup-plantuml probes the launcher with --check-bundled and copies the JAR and notices from runtime/.](../diagrams/containers.svg)
 
-[Diagram source](diagrams/containers.puml)
+[Diagram source](../diagrams/containers.puml)
 
 ## Install on a host
 
 `sh install.sh <agent>` runs one host command and returns that command's exit status. It takes exactly one argument and resolves the checkout path first, so a path with spaces works. Codex needs two commands. If adding the marketplace fails, the installer stops and does not try to add the plugin. The cases are in [`install.sh`](../../install.sh), and [`tests/check-install.sh`](../../tests/check-install.sh) checks them with stub hosts.
 
-![Activity diagram of install.sh. With other than one argument, it prints usage and stops. Otherwise it resolves the checkout and branches on the agent name. claude installs from the checkout marketplace. codex adds the marketplace, exits with its status if that fails, and then adds the plugin from it. grok installs checkout/plugin with --trust. agy installs checkout/plugin. Any other name prints usage, exiting 0 for --help or -h and 2 otherwise. The host CLI's exit status becomes the installer's.](diagrams/install-flow.svg)
+![Activity diagram of install.sh. With other than one argument, it prints usage and stops. Otherwise it resolves the checkout and branches on the agent name. claude installs from the checkout marketplace. codex adds the marketplace, exits with its status if that fails, and then adds the plugin from it. grok installs checkout/plugin with --trust. agy installs checkout/plugin. Any other name prints usage, exiting 0 for --help or -h and 2 otherwise. The host CLI's exit status becomes the installer's.](../diagrams/install-flow.svg)
 
-[Diagram source](diagrams/install-flow.puml)
+[Diagram source](../diagrams/install-flow.puml)
 
 ## Render a diagram from a skill
 
@@ -55,9 +55,9 @@ The launcher picks `java` and `dot`, then runs the bundled JAR on the caller's a
 
 The launcher keeps the caller's working directory, so relative `.puml` paths work. By default, PlantUML writes the SVG beside its source. The logic is in [`scripts/plantuml`](../../plugin/skills/explain-with-plantuml/scripts/plantuml). [`tests/check-runtime.sh`](../../tests/check-runtime.sh) covers the mise path, the opt-out and a machine without mise.
 
-![Activity diagram of the launcher. It is run from the caller's directory. If mise is on PATH and system tools are not requested, it asks mise in runtime/ for conda:openjdk java and conda:graphviz dot, and runs mise install for both if either is missing. Otherwise it needs java and dot on PATH, or it prints how to get them and stops. It then sets GRAPHVIZ_DOT, runs java headless with runtime/plantuml.jar, and PlantUML writes diagram.svg beside diagram.puml.](diagrams/render-flow.svg)
+![Activity diagram of the launcher. It is run from the caller's directory. If mise is on PATH and system tools are not requested, it asks mise in runtime/ for conda:openjdk java and conda:graphviz dot, and runs mise install for both if either is missing. Otherwise it needs java and dot on PATH, or it prints how to get them and stops. It then sets GRAPHVIZ_DOT, runs java headless with runtime/plantuml.jar, and PlantUML writes diagram.svg beside diagram.puml.](../diagrams/render-flow.svg)
 
-[Diagram source](diagrams/render-flow.puml)
+[Diagram source](../diagrams/render-flow.puml)
 
 ## Check or install a standalone plantuml
 
@@ -69,9 +69,9 @@ The launcher keeps the caller's working directory, so relative `.puml` paths wor
 
 The install path uses system `java` and `dot`, not mise. The prefix is `PLANTUML_PREFIX`, which defaults to `$HOME/.local` and must be absolute. The JAR goes to `share/agent-practice-diagramming/plantuml-mit-1.2026.9.jar` under the prefix, beside copies of the notices. A small launcher goes to `bin/plantuml`. Each step is checked with the probe before the script reports success. The `case` block at the top of [`setup-plantuml`](../../plugin/skills/explain-with-plantuml/scripts/setup-plantuml) parses the mode.
 
-![Activity diagram of setup-plantuml. With --check-bundled it renders the C4 probe with scripts/plantuml and stops. Otherwise it fails if dot is not on PATH. If plantuml on PATH renders the probe, it reports verified, and when run without --check on the managed launcher it first verifies the JAR's SHA-256 and restores missing notices. With --check and no working plantuml, it fails. If prefix/bin/plantuml exists, it reports verified when that command renders the probe, repairing notices if managed, and fails otherwise. Otherwise it checks java -version, copies the JAR into prefix/share/agent-practice-diagramming unless already there, verifies its SHA-256, copies the notices, probes the JAR with system java, writes prefix/bin/plantuml, probes it and reports verified.](diagrams/setup-flow.svg)
+![Activity diagram of setup-plantuml. With --check-bundled it renders the C4 probe with scripts/plantuml and stops. Otherwise it fails if dot is not on PATH. If plantuml on PATH renders the probe, it reports verified, and when run without --check on the managed launcher it first verifies the JAR's SHA-256 and restores missing notices. With --check and no working plantuml, it fails. If prefix/bin/plantuml exists, it reports verified when that command renders the probe, repairing notices if managed, and fails otherwise. Otherwise it checks java -version, copies the JAR into prefix/share/agent-practice-diagramming unless already there, verifies its SHA-256, copies the notices, probes the JAR with system java, writes prefix/bin/plantuml, probes it and reports verified.](../diagrams/setup-flow.svg)
 
-[Diagram source](diagrams/setup-flow.puml)
+[Diagram source](../diagrams/setup-flow.puml)
 
 ## Where state lives
 
@@ -106,6 +106,6 @@ The launcher trusts the committed JAR and does not hash it. Git history is what 
 
 The render test re-renders every linked image in the README, the usage guide, this page and the Field Notes examples. It fails when a fresh render's text labels differ from the committed SVG, so edit a `.puml` here and re-render its SVG in the same change.
 
-![C4 view of just ci. The maintainer runs just ci. It runs shfmt and ShellCheck for just lint, and agent-practice-docs check --strict on the Markdown docs for just docs. just agent-practice-sprawl runs in observe mode and only reports. just test runs through scripts/with-build-scratch, which starts ShellSpec in a locked scratch directory. The tests render, install with stub hosts and check manifests against the shipped parts. check-scratch.sh also tests the scratch cleanup.](diagrams/check-gate.svg)
+![C4 view of just ci. The maintainer runs just ci. It runs shfmt and ShellCheck for just lint, and agent-practice-docs check --strict on the Markdown docs for just docs. just agent-practice-sprawl runs in observe mode and only reports. just test runs through scripts/with-build-scratch, which starts ShellSpec in a locked scratch directory. The tests render, install with stub hosts and check manifests against the shipped parts. check-scratch.sh also tests the scratch cleanup.](../diagrams/check-gate.svg)
 
-[Diagram source](diagrams/check-gate.puml)
+[Diagram source](../diagrams/check-gate.puml)

@@ -39,6 +39,13 @@ reason = "Owner approved 120 on 2026-12-01: packing paragraphs to hit 100 hurt r
 owns = "Explain plans and systems visually in conversation, illustrate passages, and survey repositories."
 
 [[module]]
+name = "worktree-hook"
+paths = ["scripts/copy-build-scratch-env"]
+budget_lines = 96
+reason = "Verbatim copy of the Agent Practice Builds worktree hook (1def2aa), 83 lines, plus 15%. Listed before scratch so it matches first. Change it in that repo, not here. Owner to review."
+owns = "Copy .env.just into newly created git worktrees."
+
+[[module]]
 name = "scratch"
 paths = ["scripts/**"]
 budget_lines = 140
