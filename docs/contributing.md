@@ -14,7 +14,7 @@ mise -E dev exec -- just test
 mise -E dev exec -- just lint
 ```
 
-The development profile includes ShellSpec, jq, xmllint, rsvg-convert, shfmt, and ShellCheck. The tests cover example rendering, marketplace manifests, shell installation, renderer setup, and scratch cleanup. To focus a test, use `mise -E dev exec -- just test --filter 'scratch cleanup'`.
+The development profile includes ShellSpec, jq, xmllint, rsvg-convert, shfmt, and ShellCheck. It also supplies Taplo, markdownlint-cli2, and yamllint for the full check. The tests cover example rendering, marketplace manifests, shell installation, renderer setup, and scratch cleanup. To focus a test, use `mise -E dev exec -- just test --filter 'scratch cleanup'`.
 
 ## Run the full check
 
@@ -24,7 +24,9 @@ Put `agent-practice-docs` and `agent-practice-sprawl` on PATH. This checkout use
 mise -E dev exec -- just ci
 ```
 
-`just ci` and `just check` both run lint, tests, the strict Agent Practice Docs check, and Agent Practice Sprawl against the committed baseline. This repo uses Agent Practice Sprawl in observe mode, so budget findings appear in the output without failing the gate. Module budgets change only with owner approval; the [tests budget plan](plans/2026-12-02-tests-budget.md) records the latest one. For related recipe and scratch conventions, see the [Agent Practice Builds manual](https://github.com/sengine-team/agent-practice-builds/blob/main/docs/manual.md).
+`just ci` and `just check` both run configuration formatting, shell and configuration lint, tests, the strict Agent Practice Docs check, and Agent Practice Sprawl. Sprawl runs in enforce mode and compares the checkout with the committed baseline without updating it.
+
+Module budgets change only with owner approval. The [tests budget plan](plans/2026-12-02-tests-budget.md) records the latest one. For related recipe and scratch conventions, see the [Agent Practice Builds manual](https://github.com/sengine-team/agent-practice-builds/blob/main/docs/manual.md).
 
 ## Put temporary test files on another disk
 
