@@ -1,6 +1,6 @@
 ---
-kind: handoff
-status: "active"
+kind: archive
+status: retired
 created: "2026-12-06T12:48:33Z"
 created_at: "2026-12-06T12:48:33Z"
 owner: "agent:claude"
@@ -14,6 +14,8 @@ host: "claude-code"
 ---
 
 # Handoff: overnight maintenance of agent-practice-diagramming, closed at owner shutdown
+
+> **Retired. The maintenance work is complete and no successor handoff is needed.**
 
 ## Goal
 
