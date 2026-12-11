@@ -16,8 +16,8 @@ It 'resolves both marketplaces to the three shipped skills'
 When run script tests/check-manifests.sh
 The status should be success
 End
-It 'installs each host from a checkout path with spaces and propagates host failures'
-When run script tests/check-install.sh
+It 'installs selected hosts from a staged copy and leaves a dry run unchanged'
+When run script tests/test_install.sh
 The status should be success
 End
 It 'verifies the renderer with a C4 diagram'

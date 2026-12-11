@@ -7,9 +7,9 @@ set positional-arguments
 default:
     @just --list --unsorted
 
-# Install this checkout for one agent (claude, codex, grok, or agy).
-install agent:
-    @sh install.sh "$1"
+# Install this checkout. Arguments go to ./install.sh. Put flags after -- so Just keeps them.
+install *ARGS:
+    @sh install.sh "$@"
 
 # Reuse a working PlantUML or install the verified jar for this user.
 setup-plantuml *ARGS:

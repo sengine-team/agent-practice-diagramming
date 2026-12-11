@@ -1,7 +1,7 @@
 ---
 kind: architecture
 status: active
-last_verified: 2026-12-06
+last_verified: 2026-12-11
 ---
 
 # How Agent Practice Diagramming fits together
@@ -37,15 +37,15 @@ The three skills are plain `SKILL.md` files.
 
 The first two skills render with [`scripts/plantuml`](../../plugin/skills/explain-with-plantuml/scripts/plantuml). [`scripts/setup-plantuml`](../../plugin/skills/explain-with-plantuml/scripts/setup-plantuml) checks a renderer or installs a standalone `plantuml` command. Both read from `runtime/`, which holds `plantuml.jar`, `mise.toml`, the license notices and the [`SOURCE`](../../plugin/skills/explain-with-plantuml/runtime/SOURCE) record.
 
-![C4 component view of the checkout. The person runs install.sh, which registers the plugin with the agent host. Claude Code and Codex read the marketplace catalogs, which point at plugin/. The host loads the skills. The skills render with scripts/plantuml, which runs plantuml.jar and reads mise.toml in runtime/. scripts/setup-plantuml probes the launcher with --check-bundled and copies the JAR and notices from runtime/.](../diagrams/containers.svg)
+![C4 component view of the checkout. The person runs install.sh, which stages a copy and then registers it with the agent host. Claude Code and Codex read the marketplace catalogs, which point at plugin/. The host loads the skills. The skills render with scripts/plantuml, which runs plantuml.jar and reads mise.toml in runtime/. scripts/setup-plantuml probes the launcher with --check-bundled and copies the JAR and notices from runtime/.](../diagrams/containers.svg)
 
 [Diagram source](../diagrams/containers.puml)
 
 ## Install on a host
 
-`sh install.sh <agent>` runs one host command and returns that command's exit status. It takes exactly one argument and resolves the checkout path first, so a path with spaces works. Codex needs two commands. If adding the marketplace fails, the installer stops and does not try to add the plugin. The cases are in [`install.sh`](../../install.sh), and [`tests/check-install.sh`](../../tests/check-install.sh) checks them with stub hosts.
+`sh install.sh` copies this checkout to a shared directory and registers the hosts you select. With no flags it uses each of `claude`, `codex`, `grok` and `agy` that is on PATH. `--host all` requires all four and exits 1 before copying if one is missing. `--host none` only copies. `--dry-run` prints the plan and writes nothing. A failed host command exits 1. If `codex plugin marketplace add` fails, the installer stops before `codex plugin add`. The cases are in [`install.sh`](../../install.sh), and [`tests/test_install.sh`](../../tests/test_install.sh) checks them with stub hosts.
 
-![Activity diagram of install.sh. With other than one argument, it prints usage and stops. Otherwise it resolves the checkout and branches on the agent name. claude installs from the checkout marketplace. codex adds the marketplace, exits with its status if that fails, and then adds the plugin from it. grok installs checkout/plugin with --trust. agy installs checkout/plugin. Any other name prints usage, exiting 0 for --help or -h and 2 otherwise. The host CLI's exit status becomes the installer's.](../diagrams/install-flow.svg)
+![Activity diagram of install.sh. Invalid flags print usage and exit 2. A missing required host, or no host at all in the default mode, exits 1 before any copy. A dry run prints the plan and exits 0. Uninstall removes this plugin from the selected hosts, and also removes the shared copy when the selection is every host, all four hosts, or none. Otherwise the installer copies the checkout to the shared current directory. If Antigravity is selected, strict validation runs first and a failure exits 1. For each selected host, Claude points its marketplace at that copy and installs or updates the plugin. Codex adds the marketplace when the root differs and exits 1 before adding the plugin if that add fails. Grok uninstalls every matching entry, then installs the staged plugin with --trust. Antigravity installs the staged plugin. The installer then exits 0.](../diagrams/install-flow.svg)
 
 [Diagram source](../diagrams/install-flow.puml)
 

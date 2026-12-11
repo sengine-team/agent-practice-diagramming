@@ -6,7 +6,7 @@
 '   scripts/with-build-scratch: runs directly without BUILD_SCRATCH_ROOT, otherwise
 '     makes a marked run directory and holds flock on it while the tests run.
 '   tests/agent-practice-diagramming_spec.sh: nine examples, including setup-plantuml --check.
-'   tests/check-render.sh, check-runtime.sh, check-setup.sh, check-install.sh, check-manifests.sh, check-scratch.sh.
+'   tests/check-render.sh, check-runtime.sh, check-setup.sh, test_install.sh, check-manifests.sh, check-scratch.sh.
 '   agent-practice-sprawl.toml [growth] mode = "enforce"; justfile passes --no-update.
 !include <C4/C4_Component>
 skinparam defaultFontSize 15

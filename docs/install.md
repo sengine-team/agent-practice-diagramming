@@ -1,12 +1,12 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-12-01
+last_verified: 2026-12-11
 ---
 
 # Install Agent Practice Diagramming for your agent
 
-This guide takes you from an empty machine to a rendered first diagram in Claude Code, Codex, Grok or Antigravity. You clone the repository, set up the renderer, check a render, and then run one install command for your agent.
+This guide takes you from an empty machine to a rendered first diagram in Claude Code, Codex, Grok or Antigravity. You clone the repository, set up the renderer, check a render, and then install the plugin.
 
 The plugin runs on Linux and macOS, and on Windows inside WSL 2. It already includes the PlantUML JAR. You provide Java and Graphviz, either through mise or through your system packages.
 
@@ -163,31 +163,50 @@ plugin/skills/explain-with-plantuml/scripts/plantuml -testdot
 
 ## Install the plugin
 
-Run the installer for your agent. It calls that agent’s CLI from PATH and works with either renderer setup. If you have Just, the matching recipe runs the same script.
+Run `sh install.sh` from the checkout root. It installs the plugin for every one of Claude Code, Codex, Grok and Antigravity whose CLI is on PATH. It copies this checkout to `~/.local/share/agent-practices/agent-practice-diagramming/current` and points those hosts at that copy. If `XDG_DATA_HOME` is set, the copy lives under that directory instead.
 
-| Agent | Shell installer | With Just |
+Run it again after you change the checkout. The installer publishes the new files and moves the `current` link. Older copies stay under `versions/`.
+
+| What you want | Command |
+| --- | --- |
+| Every host on PATH | `sh install.sh` |
+| One host | `sh install.sh --host claude` |
+| Several hosts | `sh install.sh --host claude,codex` |
+| A copy, and no host | `sh install.sh --host none` |
+| The plan, and no changes | `sh install.sh --dry-run` |
+| Remove this plugin | `sh install.sh --uninstall` |
+
+The host names are `claude`, `codex`, `grok` and `agy`. `--host all` requires all four CLIs. If one is missing, the installer exits 1 and copies nothing. With no `--host`, a missing CLI is skipped. If none of the four is on PATH, the installer exits 1.
+
+Just runs the same script. `just install` installs every host on PATH. Put installer flags after `--`, because Just treats `--dry-run` as its own flag and then passes that `--` through.
+
+```sh
+just install -- --host codex
+just install -- --dry-run
+```
+
+If mise supplies Just, run `mise exec -- just install -- --host codex`.
+
+`sh install.sh claude` still installs Claude Code. It prints `positional host is deprecated` on standard error. Prefer `--host`.
+
+`--check-renderer` runs the bundled renderer check before the copy. `--install-plantuml` runs `setup-plantuml` after a successful install. `--uninstall` together with `--install-plantuml` exits 2.
+
+Exit status 0 means the command finished. Exit status 1 means a required CLI was missing or a command failed. Exit status 2 means the flags were not valid. Registering a host needs `jq` on PATH.
+
+### What the installer runs
+
+The installer copies `.claude-plugin`, `.agents` and `plugin` into the shared directory, then registers each selected host.
+
+| Agent | What the installer runs | Where the host keeps the plugin |
 | --- | --- | --- |
-| Claude Code | `sh install.sh claude` | `just install claude` |
-| Codex | `sh install.sh codex` | `just install codex` |
-| Grok | `sh install.sh grok` | `just install grok` |
-| Antigravity | `sh install.sh agy` | `just install agy` |
+| Claude Code | Updates marketplace `agent-practice-diagramming-local` when it already points at `current`. Otherwise it removes that marketplace and runs `claude plugin marketplace add --scope user` on `current`. Then it installs or updates `agent-practice-diagramming@agent-practice-diagramming-local`. | Reads the staged `plugin/` folder |
+| Codex | Runs `codex plugin marketplace add` on `current` when the marketplace root differs. Then it runs `codex plugin add` only when the plugin is not already listed. | Copies it to `~/.codex/plugins/cache/` |
+| Grok | Uninstalls every `agent-practice-diagramming` entry, then runs `grok plugin install` on the staged `plugin/` with `--trust`. | Copies it to `~/.grok/installed-plugins/` |
+| Antigravity | Runs `agy plugin validate --strict` on the staged plugin, then `agy plugin install` on that directory. | Copies it to `~/.gemini/config/plugins/` |
 
-If mise supplies Just, run the recipe through mise, for example `mise exec -- just install codex`. Any other host name makes the installer print `Usage: sh install.sh {claude|codex|grok|agy}` and exit with status 2.
+If the Codex marketplace add fails, the installer exits 1 and does not run `codex plugin add`. Any failed host command exits 1. The installer does not return the host command’s own status.
 
-### What each installer runs
-
-Each installer runs one or two host commands. Run them yourself if you prefer.
-
-| Agent | Command | Where the host keeps the plugin |
-| --- | --- | --- |
-| Claude Code | `claude plugin install agent-practice-diagramming --marketplace "$PWD"` | Reads the plugin from this checkout’s `plugin/` folder |
-| Codex | `codex plugin marketplace add "$PWD"`, then `codex plugin add agent-practice-diagramming@agent-practice-diagramming-local` | Copies it to `~/.codex/plugins/cache/` |
-| Grok | `grok plugin install "$PWD/plugin" --trust` | Copies it to `~/.grok/installed-plugins/` |
-| Antigravity | `agy plugin install "$PWD/plugin"` | Copies it to `~/.gemini/config/plugins/` |
-
-For Codex, the installer stops if marketplace registration fails. It returns that command’s exit status and does not try the plugin add. Fix the registration error first. The [Codex row in troubleshooting](#fix-a-setup-or-render-problem) shows the most common one.
-
-Where the host keeps a copy, updates to the checkout do not reach the agent until you reinstall. See [update after you pull new changes](#update-after-you-pull-new-changes).
+Pulling new files does not change what a host already loaded. See [update after you pull new changes](#update-after-you-pull-new-changes).
 
 ### Check that the host sees the plugin
 
@@ -195,7 +214,7 @@ Where the host keeps a copy, updates to the checkout do not reach the agent unti
 | --- | --- | --- |
 | Claude Code | `claude plugin list` | `agent-practice-diagramming@agent-practice-diagramming-local`, version 0.4.0, `Status: ✔ enabled` |
 | Codex | `codex plugin list` | `agent-practice-diagramming@agent-practice-diagramming-local` with status `installed, enabled` |
-| Grok | `grok plugin list` | `agent-practice-diagramming [local: <checkout>/plugin]` |
+| Grok | `grok plugin list` | `agent-practice-diagramming`, with a source path ending in `current/plugin` |
 | Antigravity | `agy plugin list` | `agent-practice-diagramming (enabled, 0.4.0)` with `Components: 3 skills` |
 
 For an agent without a plugin system, follow [use the skills directly](usage.md#use-the-skills-directly).
@@ -212,20 +231,12 @@ The [usage guide](usage.md) explains what each skill does, which files it writes
 
 ## Update after you pull new changes
 
-Pull the checkout, then refresh the plugin the way your host needs.
+Pull the checkout, then run the installer again. It publishes the new files and registers each host that is on PATH. Grok is left with one `agent-practice-diagramming` entry. Then start a new agent session.
 
 ```sh
 git pull
+sh install.sh
 ```
-
-| Agent | How to pick up the new files |
-| --- | --- |
-| Claude Code | Nothing to reinstall. Claude Code reads from the checkout. Start a new session or run `/reload-plugins`. |
-| Codex | Run `sh install.sh codex` again. It refreshes the cached copy. |
-| Grok | Run `grok plugin uninstall agent-practice-diagramming`, then `sh install.sh grok`. Grok keeps a copy, and running the installer a second time fails. Do not rely on `grok plugin update`: in our test it printed `local symlink, already live` but left the old copy in place. |
-| Antigravity | Run `sh install.sh agy` again. It replaces the installed copy. |
-
-Then start a new agent session.
 
 ## Upgrade from the old `diagramming` plugin
 
@@ -242,12 +253,7 @@ Run your host’s list command afterwards. Only `agent-practice-diagramming` sho
 
 ## Remove the plugin
 
-| Agent | Commands |
-| --- | --- |
-| Claude Code | `claude plugin uninstall agent-practice-diagramming@agent-practice-diagramming-local`, then `claude plugin marketplace remove agent-practice-diagramming-local` |
-| Codex | `codex plugin remove agent-practice-diagramming@agent-practice-diagramming-local`, then `codex plugin marketplace remove agent-practice-diagramming-local` |
-| Grok | `grok plugin uninstall agent-practice-diagramming` |
-| Antigravity | `agy plugin uninstall agent-practice-diagramming` |
+`sh install.sh --uninstall` removes this plugin from every host on PATH. Add `--host` to remove one host and leave the shared copy in place. With no `--host`, or with `--host all` or `--host none`, it also deletes `agent-practices/agent-practice-diagramming` under your data directory. It does not remove other plugins.
 
 If you ran `setup-plantuml` to add a standalone `plantuml` command, also delete `$HOME/.local/bin/plantuml` and `$HOME/.local/share/agent-practice-diagramming`, or the same paths under your `PLANTUML_PREFIX`.
 
@@ -262,10 +268,10 @@ Find the message you see in the left column.
 | `Put Java and Graphviz dot on PATH, or use mise with AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS unset.` | The launcher is using system tools, and `java` or `dot` is missing from PATH. | Install Graphviz or Java, or run `unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS` with mise on PATH. |
 | `The bundled launcher failed the C4 render.` | `setup-plantuml --check-bundled` could not render. The launcher’s own error appears above it. | Fix the error printed above, then run `plugin/skills/explain-with-plantuml/scripts/plantuml -testdot`. |
 | Diagrams render, but labels are missing or garbled | No usable fonts. | Install fonts such as DejaVu, as in the system-package steps. |
-| `install.sh: … exec: claude: not found` and exit status 127 | The agent’s CLI is not on PATH. The same applies to `codex`, `grok` and `agy`. | Install the CLI or add it to PATH, then rerun the installer. |
-| `Error: marketplace 'agent-practice-diagramming-local' is already added from a different source; remove it before adding this source` from Codex, with exit status 1 | You installed from another checkout path before. The installer stopped before adding the plugin. | Run `codex plugin marketplace remove agent-practice-diagramming-local`, then `sh install.sh codex`. |
-| `Failed to add marketplace: Marketplace "agent-practice-diagramming-local" is already added from a different source` from Claude Code, with exit status 1 | Same cause, in Claude Code. | Run `claude plugin marketplace remove agent-practice-diagramming-local`, which also uninstalls the plugin, then `sh install.sh claude`. |
-| `Error: repo 'plugin-…' already installed` from Grok, with exit status 1 | Grok refuses a second install of the same folder. | Run `grok plugin uninstall agent-practice-diagramming`, then `sh install.sh grok`. |
+| `install.sh: claude is not on PATH` and exit status 1 | You named Claude with `--host`, or you used `--host all`, and `claude` is not on PATH. The same wording applies to `codex`, `grok` and `agy`. | Install that CLI, or run `sh install.sh` so only the CLIs on PATH are installed. |
+| `install.sh: no supported agent CLI is on PATH` and exit status 1 | `sh install.sh` found none of `claude`, `codex`, `grok` or `agy`. | Install one of those CLIs, or run `sh install.sh --host none` to copy the plugin without registering it. |
+| `install.sh: jq is required to register agent plugins` | A host was selected and `jq` is not on PATH. | Install `jq`, then rerun. |
+| `install.sh: command failed` naming `codex plugin marketplace add`, with exit status 1 | Codex rejected the marketplace add. The installer stops before `codex plugin add`. | Fix the Codex error named above that line, then run `sh install.sh` again. |
 | The agent does not know the skill | The session started before the install, or the plugin is disabled. | Check with your host’s list command and start a new session. On Windows, run the agent in the same WSL 2 distribution as the install. |
 | The checkout renders, but the agent cannot | The agent started from a shell with a different PATH or without the system-tools flag. | Start the agent from the shell where the render check passed. |
 | `gh` cannot find the repository | The signed-in account cannot read the private repository. | Run `gh auth status --hostname github.com` and sign in with an account that has access. |

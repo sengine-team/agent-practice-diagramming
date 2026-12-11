@@ -1,7 +1,7 @@
 ---
 kind: guide
 status: active
-last_verified: 2026-12-01
+last_verified: 2026-12-11
 ---
 
 # Agent Practice Diagramming
@@ -42,14 +42,14 @@ You need Git, the CLI of your agent, and either [mise](https://mise.jdx.dev/) or
    plugin/skills/explain-with-plantuml/scripts/setup-plantuml --check-bundled
    ```
 
-4. Install the plugin for your agent.
+4. Install the plugin. `sh install.sh` registers every agent CLI on PATH. Pass `--host` to install one host.
 
    | Agent | Command |
    | --- | --- |
-   | Claude Code | `sh install.sh claude` |
-   | Codex | `sh install.sh codex` |
-   | Grok | `sh install.sh grok` |
-   | Antigravity | `sh install.sh agy` |
+   | Claude Code | `sh install.sh --host claude` |
+   | Codex | `sh install.sh --host codex` |
+   | Grok | `sh install.sh --host grok` |
+   | Antigravity | `sh install.sh --host agy` |
 
 ## Draw your first diagram
 

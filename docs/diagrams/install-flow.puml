@@ -1,57 +1,80 @@
 @startuml
 ' Question: which host command does install.sh run, and where does it read the plugin from?
 ' Sources:
-'   install.sh: exactly one argument, else usage and exit 2.
-'   install.sh: resolve the checkout with cd -P, then cd there.
-'   install.sh: one command per host; set -eu stops codex after a failed marketplace add.
-'   tests/check-install.sh: stub hosts, path with spaces, codex failure 17 stops before plugin add.
+'   install.sh: bad flags exit 2. A missing required host, or auto with no host, exits 1.
+'   install.sh: --dry-run prints the plan and exits 0 before any copy.
+'   install.sh: --uninstall removes selected registrations. auto, all and none also remove the stage.
+'   install.sh: stage under agent-practices/agent-practice-diagramming/current.
+'   install.sh: agy plugin validate --strict before registration when agy is selected.
+'   install.sh: claude marketplace update or remove+add, then plugin install or update.
+'   install.sh: codex marketplace add only when the root differs; failure exits 1 before plugin add.
+'   install.sh: grok uninstalls every matching name, then plugin install --trust.
+'   install.sh: agy plugin install of the staged plugin.
+'   tests/test_install.sh: stub hosts, path with spaces, codex failure exits 1 before plugin add.
 skinparam backgroundColor #FAFAF8
 skinparam defaultFontSize 15
 skinparam shadowing false
-title What sh install.sh <agent> runs
+title What sh install.sh does
 
 start
-if (Exactly one argument?) then (no)
-  :Print usage;
+if (Flags valid?) then (no)
+  :Print usage
+and exit 2;
   stop
 endif
-:Resolve the checkout path
-and cd into it;
-switch (Agent name?)
-case (claude)
-  :claude plugin
-install from the
-<checkout>
-marketplace;
-case (codex)
-  :codex plugin
-marketplace add
-<checkout>;
-  if (Failed?) then (yes)
-    :Exit with
-its status;
+if (A required host is missing,
+or the default finds none?) then (yes)
+  :Exit 1
+before any copy;
+  stop
+endif
+if (Dry run?) then (yes)
+  :Print the plan
+and exit 0;
+  stop
+endif
+if (Uninstall?) then (yes)
+  :Remove this plugin
+from the selected hosts;
+  if (Selection is the hosts on PATH,
+all four, or none?) then (yes)
+    :Remove the shared copy;
+  endif
+  stop
+endif
+:Copy the checkout to the
+shared current directory;
+if (Antigravity selected?) then (yes)
+  :agy plugin validate --strict
+on the staged plugin;
+  if (Validation failed?) then (yes)
+    :Exit 1;
     stop
   endif
-  :codex plugin add
-from the
-marketplace
-just added;
-case (grok)
-  :grok plugin
-install
-<checkout>/plugin
---trust;
-case (agy)
-  :agy plugin
-install
-<checkout>/plugin;
-case (other)
-  :Print usage.
-Exit 0 for --help
-or -h, else 2;
-  stop
-endswitch
-:Host CLI exit status
-becomes the installer's;
+endif
+while (Another selected host?) is (yes)
+  switch (Host?)
+  case (claude)
+    :Point the marketplace at the copy.
+Install or update the plugin.;
+  case (codex)
+    :Add the marketplace
+when the root differs;
+    if (Marketplace add failed?) then (yes)
+      :Exit 1
+before plugin add;
+      stop
+    endif
+    :Add the plugin
+when it is not listed;
+  case (grok)
+    :Uninstall every matching name,
+then install the staged plugin --trust;
+  case (agy)
+    :agy plugin install
+the staged plugin;
+  endswitch
+endwhile (no)
+:Exit 0;
 stop
 @enduml
