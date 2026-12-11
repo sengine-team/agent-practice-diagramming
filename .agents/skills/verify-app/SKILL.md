@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Use to verify the three diagramming prompts against a disposable Field Notes guide.
+description: Use to verify the three diagramming prompts against a disposable Field Notes guide, and the installer contract against stub hosts.
 ---
 
 # Verify diagramming prompts
@@ -51,6 +51,14 @@ Run `feat.draw` using the manual as evidence and the chat directory for output. 
 
 Run `feat.embed` against the scratch manual. Resolve both links relative to the manual and read the passage with the image hidden.
 
+Run `feat.install` from the checkout root. It does not use the Field Notes guide.
+
+```sh
+sh tests/test_install.sh
+```
+
+The command exits 0. Stub hosts and a temporary data directory stand in for the agent CLIs, so the check does not register this machine. A failing line names the contract that broke: the replaced paths, the idempotent rerun, automatic host selection, a missing host, `--host none`, the dry run, uninstall scope, bad flags, the deprecated positional host, or a Codex marketplace add that must stop before `codex plugin add`.
+
 ## Evidence
 
 For each drawing prompt, save its render exit status, source, SVG and preview under its own name in the proof directory. Use the returned source path as `source` and its sub-feature ID as `id`. Run the checks on a fresh output from this exercise.
@@ -84,3 +92,4 @@ The bundled launcher renders editable sources with `"$launcher" -failfast2 -tsvg
 | [Draw a standalone diagram](../../../docs/features/draw-diagram.md) | `plugin/skills/explain-with-plantuml/SKILL.md`, `plugin/skills/explain-with-plantuml/scripts/plantuml`, `plugin/skills/explain-with-plantuml/runtime/`, `plugin/skills/explain-with-plantuml/references/` |
 | [Illustrate a passage](../../../docs/features/illustrate-passage.md) | `plugin/skills/illustrate-doc/SKILL.md`, `plugin/skills/illustrate-doc/references/diagram-guide.md`, `plugin/skills/explain-with-plantuml/scripts/plantuml`, `plugin/skills/explain-with-plantuml/runtime/`, `plugin/skills/explain-with-plantuml/references/render-fixes.md` |
 | [Scan for candidates](../../../docs/features/scan-candidates.md) | `plugin/skills/scan-diagrams/SKILL.md` |
+| [Install the plugin from one script](../../../docs/features/install-plugin.md) | `install.sh`, `tests/test_install.sh` |

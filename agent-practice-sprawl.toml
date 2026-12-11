@@ -1,7 +1,7 @@
 [growth]
 mode = "enforce"
 dup_min_lines = 8
-source = ["plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
+source = ["install.sh", "scripts/install/*.sh", "plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = ["examples/**/*.svg"]
 vendor = []
@@ -52,6 +52,14 @@ paths = ["scripts/copy-build-scratch-env"]
 budget_lines = 96
 reason = "Verbatim copy of the Agent Practice Builds worktree hook (1def2aa), 83 lines, plus 15%. Listed before scratch so it matches first. Change it in that repo, not here. Owner to review."
 owns = "Copy .env.just into newly created git worktrees."
+
+[[module]]
+name = "installer"
+paths = ["install.sh", "scripts/install/**"]
+tests = ["tests/test_install.sh"]
+budget_lines = 659
+reason = "573 measured lines for the public installer, its host scripts, and the contract test, plus 15%."
+owns = "Stage one plugin copy and register or remove it on the selected agent hosts."
 
 [[module]]
 name = "scratch"

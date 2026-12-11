@@ -110,6 +110,21 @@ esac
 checkout=$(CDPATH='' cd -P "$checkout" && pwd -P) || die 'cannot find the checkout'
 cd "$checkout"
 
+# shellcheck source=scripts/install/query.sh
+. "$checkout/scripts/install/query.sh"
+# shellcheck source=scripts/install/stage.sh
+. "$checkout/scripts/install/stage.sh"
+# shellcheck source=scripts/install/plan.sh
+. "$checkout/scripts/install/plan.sh"
+# shellcheck source=scripts/install/claude.sh
+. "$checkout/scripts/install/claude.sh"
+# shellcheck source=scripts/install/codex.sh
+. "$checkout/scripts/install/codex.sh"
+# shellcheck source=scripts/install/grok.sh
+. "$checkout/scripts/install/grok.sh"
+# shellcheck source=scripts/install/agy.sh
+. "$checkout/scripts/install/agy.sh"
+
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 stage=$data/agent-practices/agent-practice-diagramming
 stage_current=$stage/current
@@ -154,256 +169,6 @@ explicit)
 	;;
 *) usage_fail ;;
 esac
-
-must() {
-	"$@" || die "command failed ($?): $*"
-}
-
-capture() {
-	captured=$("$@") || die "command failed ($?): $*"
-}
-
-read_market_path() {
-	market_path=$(printf '%s\n' "$captured" | jq -r --arg n "$MARKETPLACE" \
-		'[ .. | objects | select(.name? == $n) | (.path // .root // .source // empty) ] | first // empty') ||
-		die 'cannot read the marketplace list'
-}
-
-plugin_listed() {
-	host=$1
-	capture "$host" plugin list --json
-	status=0
-	printf '%s\n' "$captured" | jq -e --arg id "$PLUGIN_ID" --arg name "$PLUGIN_NAME" --arg market "$MARKETPLACE" \
-		'[ .. | objects | select(
-			.id? == $id or .plugin? == $id or
-			(.name? == $name and ((.marketplace // .marketplaceName // $market) == $market))
-		) ] | length > 0' >/dev/null || status=$?
-	[ "$status" -eq 0 ] && return 0
-	[ "$status" -eq 1 ] && return 1
-	die "cannot read the $host plugin list"
-}
-
-grok_count() {
-	capture grok plugin list --json
-	grok_entries=$(printf '%s\n' "$captured" | jq -r --arg n "$PLUGIN_NAME" \
-		'(if type == "array" then . else (.plugins // .installed // []) end) | map(select(.name == $n)) | length') ||
-		die 'cannot read the Grok plugin list'
-}
-
-uninstall_grok_entries() {
-	grok_count
-	count=$grok_entries
-	guard=$count
-	while [ "$count" -gt 0 ]; do
-		must grok plugin uninstall --confirm "$PLUGIN_NAME"
-		grok_count
-		count=$grok_entries
-		guard=$((guard - 1))
-		[ "$guard" -ge 0 ] || die 'grok still lists agent-practice-diagramming after uninstall'
-	done
-}
-
-hash_tree() {
-	tree=$1
-	files=$work/files
-	sums=$work/sums
-	(
-		cd "$tree" || exit 1
-		find . -type f ! -name .build-marker -print >"$work/unsorted" || exit 1
-		LC_ALL=C sort -o "$files" "$work/unsorted"
-	) || die 'cannot list the plugin tree'
-	: >"$sums"
-	while IFS= read -r file; do
-		if command -v sha256sum >/dev/null 2>&1; then
-			sha256sum "$tree/$file" >>"$sums" || die "cannot hash $file"
-		else
-			shasum -a 256 "$tree/$file" >>"$sums" || die "cannot hash $file"
-		fi
-	done <"$files"
-	[ -s "$sums" ] || die 'the plugin tree has no files'
-	if command -v sha256sum >/dev/null 2>&1; then
-		sum=$(sha256sum "$sums") || die 'cannot hash the plugin tree'
-	else
-		sum=$(shasum -a 256 "$sums") || die 'cannot hash the plugin tree'
-	fi
-	tree_hash=${sum%% *}
-}
-
-stage_plugin() {
-	[ ! -L "$stage" ] || die "$stage is a symlink; refusing to replace it"
-	mkdir -p "$stage/versions"
-	work=$(mktemp -d "$stage/.staging.XXXXXXXX")
-	mkdir "$work/tree"
-	cp -a "$checkout/.claude-plugin" "$checkout/.agents" "$checkout/plugin" "$work/tree/"
-	hash_tree "$work/tree"
-	hash=$tree_hash
-	version=$stage/versions/$hash
-	printf 'hash=%s\nsource=%s\n' "$hash" "$checkout" >"$work/tree/.build-marker"
-	publishing=$stage/versions/.$hash.publishing
-	rm -rf "$publishing"
-	mv "$work/tree" "$publishing"
-	if [ -d "$version" ]; then
-		rm -rf "$publishing"
-	else
-		mv "$publishing" "$version" || die "cannot publish $version"
-	fi
-	ln -s "versions/$hash" "$work/current-link"
-	if [ -e "$stage_current" ] && [ ! -L "$stage_current" ]; then
-		die "$stage_current exists and is not a symlink"
-	fi
-	mv -f "$work/current-link" "$stage_current"
-	cleanup
-	work=
-}
-
-remove_stage() {
-	[ ! -L "$stage" ] || die "$stage is a symlink; refusing to remove it"
-	if [ -e "$stage" ]; then
-		rm -rf "$stage"
-	fi
-}
-
-print_plan() {
-	if [ "$do_uninstall" -eq 1 ]; then
-		printf 'dry-run: uninstall host registrations for [%s]\n' "$selected"
-		# shellcheck disable=SC2086
-		for host in $selected; do
-			case $host in
-			claude)
-				printf 'dry-run: claude plugin uninstall %s --scope user\n' "$PLUGIN_ID"
-				printf 'dry-run: claude plugin marketplace remove %s\n' "$MARKETPLACE"
-				;;
-			codex)
-				printf 'dry-run: codex plugin remove %s\n' "$PLUGIN_ID"
-				printf 'dry-run: codex plugin marketplace remove %s\n' "$MARKETPLACE"
-				;;
-			grok) printf 'dry-run: grok plugin uninstall --confirm %s\n' "$PLUGIN_NAME" ;;
-			agy) printf 'dry-run: agy plugin uninstall %s\n' "$PLUGIN_NAME" ;;
-			esac
-		done
-		case $host_mode in
-		auto | all | none) printf 'dry-run: remove %s\n' "$stage" ;;
-		esac
-	else
-		printf 'dry-run: stage %s to %s\n' "$checkout" "$stage_current"
-		# shellcheck disable=SC2086
-		for host in $selected; do
-			case $host in
-			claude)
-				printf 'dry-run: claude plugin marketplace list --json\n'
-				printf 'dry-run: claude plugin marketplace update %s, or remove it and claude plugin marketplace add --scope user %s\n' \
-					"$MARKETPLACE" "$stage_current"
-				printf 'dry-run: claude plugin install %s --scope user\n' "$PLUGIN_ID"
-				printf 'dry-run: claude plugin list --json\n'
-				;;
-			codex)
-				printf 'dry-run: codex plugin marketplace list --json\n'
-				printf 'dry-run: codex plugin marketplace add %s when the root differs\n' "$stage_current"
-				printf 'dry-run: codex plugin add %s\n' "$PLUGIN_ID"
-				printf 'dry-run: codex plugin list --json\n'
-				;;
-			grok)
-				printf 'dry-run: grok plugin list --json\n'
-				printf 'dry-run: grok plugin uninstall --confirm %s\n' "$PLUGIN_NAME"
-				printf 'dry-run: grok plugin install %s --trust\n' "$plugin_dir"
-				;;
-			agy)
-				printf 'dry-run: agy plugin validate --strict %s\n' "$plugin_dir"
-				printf 'dry-run: agy plugin install %s\n' "$plugin_dir"
-				;;
-			esac
-		done
-	fi
-	if [ "$check_renderer" -eq 1 ]; then
-		printf 'dry-run: %s --check-bundled\n' "$setup"
-	fi
-	if [ "$install_plantuml" -eq 1 ]; then
-		printf 'dry-run: %s\n' "$setup"
-	fi
-}
-
-register_claude() {
-	capture claude plugin marketplace list --json
-	read_market_path
-	if [ "$market_path" = "$stage_current" ]; then
-		must claude plugin marketplace update "$MARKETPLACE"
-	else
-		if [ -n "$market_path" ]; then
-			must claude plugin marketplace remove "$MARKETPLACE"
-		fi
-		must claude plugin marketplace add --scope user "$stage_current"
-	fi
-	if plugin_listed claude; then
-		claude plugin update "$PLUGIN_ID" || must claude plugin install "$PLUGIN_ID" --scope user
-	else
-		must claude plugin install "$PLUGIN_ID" --scope user
-	fi
-	plugin_listed claude || die 'claude plugin list does not show agent-practice-diagramming'
-	printf 'Registered Claude Code from %s\n' "$stage_current"
-}
-
-register_codex() {
-	capture codex plugin marketplace list --json
-	read_market_path
-	if [ "$market_path" != "$stage_current" ]; then
-		if [ -n "$market_path" ]; then
-			must codex plugin marketplace remove "$MARKETPLACE"
-		fi
-		must codex plugin marketplace add "$stage_current"
-	fi
-	if ! plugin_listed codex; then
-		must codex plugin add "$PLUGIN_ID"
-	fi
-	plugin_listed codex || die 'codex plugin list does not show agent-practice-diagramming'
-	printf 'Registered Codex from %s\n' "$stage_current"
-}
-
-register_grok() {
-	uninstall_grok_entries
-	must grok plugin install "$plugin_dir" --trust
-	grok_count
-	[ "$grok_entries" -eq 1 ] || die "grok plugin list has $grok_entries agent-practice-diagramming entries"
-	printf 'Registered Grok from %s\n' "$plugin_dir"
-}
-
-register_agy() {
-	must agy plugin install "$plugin_dir"
-	printf 'Registered Antigravity from %s\n' "$plugin_dir"
-}
-
-uninstall_claude() {
-	if plugin_listed claude; then
-		must claude plugin uninstall "$PLUGIN_ID" --scope user
-	fi
-	capture claude plugin marketplace list --json
-	read_market_path
-	if [ -n "$market_path" ]; then
-		must claude plugin marketplace remove "$MARKETPLACE"
-	fi
-	printf 'Removed the Claude Code registration\n'
-}
-
-uninstall_codex() {
-	if plugin_listed codex; then
-		must codex plugin remove "$PLUGIN_ID"
-	fi
-	capture codex plugin marketplace list --json
-	read_market_path
-	if [ -n "$market_path" ]; then
-		must codex plugin marketplace remove "$MARKETPLACE"
-	fi
-	printf 'Removed the Codex registration\n'
-}
-
-uninstall_grok() {
-	uninstall_grok_entries
-	printf 'Removed the Grok registration\n'
-}
-
-uninstall_agy() {
-	must agy plugin uninstall "$PLUGIN_NAME"
-	printf 'Removed the Antigravity registration\n'
-}
 
 if [ "$dry_run" -eq 1 ]; then
 	print_plan

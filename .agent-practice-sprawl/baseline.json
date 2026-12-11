@@ -20,7 +20,13 @@
     "functions": {},
     "module-capability": {},
     "module-cluster": {
+      "installer::clusters": {
+        "value": 0
+      },
       "pilots::clusters": {
+        "value": 0
+      },
+      "renderer-notices::clusters": {
         "value": 0
       },
       "renderer-setup::clusters": {
@@ -29,7 +35,13 @@
       "scratch::clusters": {
         "value": 0
       },
+      "skill-references::clusters": {
+        "value": 0
+      },
       "skills::clusters": {
+        "value": 0
+      },
+      "worktree-hook::clusters": {
         "value": 0
       }
     },

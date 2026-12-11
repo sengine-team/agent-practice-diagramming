@@ -43,7 +43,7 @@ The first two skills render with [`scripts/plantuml`](../../plugin/skills/explai
 
 ## Install on a host
 
-`sh install.sh` copies this checkout to a shared directory and registers the hosts you select. With no flags it uses each of `claude`, `codex`, `grok` and `agy` that is on PATH. `--host all` requires all four and exits 1 before copying if one is missing. `--host none` only copies. `--dry-run` prints the plan and writes nothing. A failed host command exits 1. If `codex plugin marketplace add` fails, the installer stops before `codex plugin add`. The cases are in [`install.sh`](../../install.sh), and [`tests/test_install.sh`](../../tests/test_install.sh) checks them with stub hosts.
+`sh install.sh` copies this checkout to a shared directory and registers the hosts you select. With no flags it uses each of `claude`, `codex`, `grok` and `agy` that is on PATH. `--host all` requires all four and exits 1 before copying if one is missing. `--host none` only copies. `--dry-run` prints the plan and writes nothing. A failed host command exits 1. If `codex plugin marketplace add` fails, the installer stops before `codex plugin add`. The public entry is [`install.sh`](../../install.sh). Each host sequence is in [`scripts/install/`](../../scripts/install/), and [`tests/test_install.sh`](../../tests/test_install.sh) checks them with stub hosts.
 
 ![Activity diagram of install.sh. Invalid flags print usage and exit 2. A missing required host, or no host at all in the default mode, exits 1 before any copy. A dry run prints the plan and exits 0. Uninstall removes this plugin from the selected hosts, and also removes the shared copy when the selection is every host, all four hosts, or none. Otherwise the installer copies the checkout to the shared current directory. If Antigravity is selected, strict validation runs first and a failure exits 1. For each selected host, Claude points its marketplace at that copy and installs or updates the plugin. Codex adds the marketplace when the root differs and exits 1 before adding the plugin if that add fails. Grok uninstalls every matching entry, then installs the staged plugin with --trust. Antigravity installs the staged plugin. The installer then exits 0.](../diagrams/install-flow.svg)
 
@@ -106,7 +106,7 @@ The launcher trusts the committed JAR and does not hash it. Git history is what 
 5. **`just docs`** runs `agent-practice-docs check --strict` on the indexed Markdown.
 6. **`just agent-practice-sprawl`** checks growth against the committed baseline without updating it. [`agent-practice-sprawl.toml`](../../agent-practice-sprawl.toml) sets enforce mode.
 
-The render test re-renders every linked image in the README, the usage guide, this page and the Field Notes examples. It fails when a fresh render's text labels differ from the committed SVG, so edit a `.puml` here and re-render its SVG in the same change.
+The render test re-renders every linked image in the README, the usage guide, this page and the Field Notes examples with the bundled launcher. It fails when a fresh render's text labels differ from the committed SVG, so edit a `.puml` here and re-render its SVG in the same change.
 
 ![C4 view of just ci. The maintainer runs just ci, which delegates to just check. The gate checks configuration formatting, lints shell and configuration files, starts ShellSpec through the scratch runner, checks the docs index in strict mode, and checks growth in enforce mode without updating the baseline. ShellSpec also tests the scratch cleaner.](../diagrams/check-gate.svg)
 

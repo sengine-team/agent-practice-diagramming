@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
+launcher=$root/plugin/skills/explain-with-plantuml/scripts/plantuml
 work=$(mktemp -d "${TMPDIR:-/tmp}/diagram-render.XXXXXXXX")
 trap 'rm -rf "$work"' 0
 case $1 in
@@ -25,7 +27,7 @@ guides)
 			source=${link%.svg}.puml
 			grep -Fq "[Diagram source]($source)" "$doc"
 			cp "$(dirname "$doc")/$source" "$work/input.puml"
-			plantuml -failfast2 -tsvg "$work/input.puml"
+			"$launcher" -failfast2 -tsvg "$work/input.puml"
 			for svg in "$work/input.svg" "$(dirname "$doc")/$link"; do
 				xmllint --xpath '//*[local-name()="text"]/text()' "$svg" >"$work/${svg##*/}.labels"
 				rsvg-convert -o "$work/preview.png" "$svg"
@@ -43,7 +45,7 @@ notation)
 			file {print > file}
 			END {if(n!=want) exit 1}
 		' "plugin/skills/${guide%:*}"
-		plantuml -failfast2 -tsvg "$work"/*.puml
+		"$launcher" -failfast2 -tsvg "$work"/*.puml
 		for svg in "$work"/*.svg; do rsvg-convert -o "${svg%.svg}.png" "$svg"; done
 	done
 	;;

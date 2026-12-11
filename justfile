@@ -29,8 +29,8 @@ test *ARGS:
 
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:
-    shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
-    shellcheck -s sh install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch scripts/install/*.sh plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
+    shellcheck -s sh install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch scripts/install/*.sh plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
 
 # Check justfile and TOML formatting.
 format-check-config: format-check-just-config format-check-toml-config
