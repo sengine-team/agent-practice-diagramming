@@ -46,7 +46,7 @@ print_plan() {
 				printf 'dry-run: grok plugin install %s --trust\n' "$plugin_dir"
 				;;
 			agy)
-				printf 'dry-run: agy plugin validate --strict %s\n' "$plugin_dir"
+				printf 'dry-run: agy plugin validate --strict on the candidate plugin before publication\n'
 				printf 'dry-run: agy plugin install %s\n' "$plugin_dir"
 				;;
 			esac

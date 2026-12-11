@@ -58,15 +58,13 @@ add_host() {
 }
 
 add_host_list() {
-	old_ifs=$IFS
-	IFS=,
-	# shellcheck disable=SC2086
-	set -- $1
-	IFS=$old_ifs
-	[ "$#" -gt 0 ] || usage_fail
-	for token; do
-		[ -n "$token" ] || usage_fail
-		add_host "$token"
+	list=$1
+	while :; do
+		add_host "${list%%,*}"
+		case $list in
+		*,*) list=${list#*,} ;;
+		*) break ;;
+		esac
 	done
 }
 
@@ -126,6 +124,10 @@ cd "$checkout"
 . "$checkout/scripts/install/agy.sh"
 
 data=${XDG_DATA_HOME:-$HOME/.local/share}
+case $data in
+/*) ;;
+*) die 'the data directory must be absolute' ;;
+esac
 stage=$data/agent-practices/agent-practice-diagramming
 stage_current=$stage/current
 plugin_dir=$stage_current/plugin
@@ -137,9 +139,6 @@ cleanup() {
 		rm -rf "$work"
 	fi
 }
-trap cleanup EXIT
-trap 'cleanup; exit 1' HUP INT TERM
-
 selected=
 case $host_mode in
 auto)
@@ -183,6 +182,19 @@ if [ -n "$selected" ]; then
 	command -v jq >/dev/null 2>&1 || die 'jq is required to register agent plugins'
 fi
 
+command -v perl >/dev/null 2>&1 || die 'Perl is required to lock the install directory'
+if [ "$do_uninstall" -eq 0 ]; then
+	perl -MDigest::SHA -MFile::Find -e 1 || die 'Perl with Digest::SHA and File::Find is required to stage the plugin'
+fi
+
+# Keep installs and removals ordered even while current changes or the stage is deleted.
+[ ! -L "$data/agent-practices" ] || die 'refusing a symlink at the install parent'
+mkdir -p "$data/agent-practices"
+exec 9<"$data/agent-practices"
+perl -MFcntl=:flock -e 'open my $dir, "<&=9" or die "open: $!"; flock($dir, LOCK_EX) or die "lock: $!"' || die 'cannot lock the install directory'
+[ ! -L "$stage" ] || die "refusing symlink $stage"
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
 if [ "$do_uninstall" -eq 1 ]; then
 	# shellcheck disable=SC2086
 	for host in $selected; do
@@ -200,9 +212,6 @@ if [ "$do_uninstall" -eq 1 ]; then
 fi
 
 stage_plugin
-case " $selected " in
-*" agy "*) must agy plugin validate --strict "$plugin_dir" ;;
-esac
 # shellcheck disable=SC2086
 for host in $selected; do
 	case $host in

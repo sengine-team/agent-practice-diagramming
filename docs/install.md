@@ -17,7 +17,7 @@ The plugin runs on Linux and macOS, and on Windows inside WSL 2. It already incl
 | Your agent’s CLI | `claude`, `codex`, `grok` or `agy`, installed and signed in |
 | Git and the GitHub CLI | Any recent version, signed in to an account that can read the private repository |
 | Renderer tools | Either mise 2026.11.10 or newer, or Java 17 or newer plus Graphviz and fonts |
-| Shell | Any POSIX `sh`. Just is optional. |
+| Shell | Any POSIX `sh` and Perl 5 with Digest::SHA for staging. Host registration also requires `jq`. Just is optional. |
 
 ## Prepare your shell
 
@@ -202,9 +202,9 @@ The installer copies `.claude-plugin`, `.agents` and `plugin` into the shared di
 | Claude Code | Updates marketplace `agent-practice-diagramming-local` when it already points at `current`. Otherwise it removes that marketplace and runs `claude plugin marketplace add --scope user` on `current`. Then it installs or updates `agent-practice-diagramming@agent-practice-diagramming-local`. | Reads the staged `plugin/` folder |
 | Codex | Runs `codex plugin marketplace add` on `current` when the marketplace root differs. Then it runs `codex plugin add` only when the plugin is not already listed. | Copies it to `~/.codex/plugins/cache/` |
 | Grok | Uninstalls every `agent-practice-diagramming` entry, then runs `grok plugin install` on the staged `plugin/` with `--trust`. | Copies it to `~/.grok/installed-plugins/` |
-| Antigravity | Runs `agy plugin validate --strict` on the staged plugin, then `agy plugin install` on that directory. | Copies it to `~/.gemini/config/plugins/` |
+| Antigravity | Runs `agy plugin validate --strict` on the temporary copy before publication, then runs `agy plugin install` on `current/plugin`. | Copies it to `~/.gemini/config/plugins/` |
 
-If the Codex marketplace add fails, the installer exits 1 and does not run `codex plugin add`. Any failed host command exits 1. The installer does not return the host command’s own status.
+If the Codex marketplace add fails, the installer exits 1 and does not run `codex plugin add`. If a Claude plugin update fails, the installer tries a user-scoped install. An unrecovered host failure exits 1.
 
 Pulling new files does not change what a host already loaded. See [update after you pull new changes](#update-after-you-pull-new-changes).
 

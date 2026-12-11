@@ -13,7 +13,7 @@ register_claude() {
 		must claude plugin marketplace add --scope user "$stage_current"
 	fi
 	if plugin_listed claude; then
-		claude plugin update "$PLUGIN_ID" || must claude plugin install "$PLUGIN_ID" --scope user
+		claude plugin update "$PLUGIN_ID" --scope user 9<&- || must claude plugin install "$PLUGIN_ID" --scope user
 	else
 		must claude plugin install "$PLUGIN_ID" --scope user
 	fi

@@ -4,9 +4,9 @@ status: active
 last_verified: 2026-12-11
 ---
 
-# Diagramming prompts
+# Diagramming features
 
-Choose a prompt by where you want the result to appear.
+Choose a skill prompt or the installer from the table.
 
 | Feature | Result | Actors | Surfaces |
 | --- | --- | --- | --- |

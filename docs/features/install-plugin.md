@@ -26,17 +26,17 @@ From the checkout root, run `sh install.sh`. With no flags it registers each of 
 
 ## Driving it
 
-Run the contract test from the checkout root. It needs `agy`, `just`, and `jq` from the mise conda-jq install. Stub hosts record the calls. After `--host none`, the test runs real `agy plugin validate --strict` on the staged plugin. A temporary data directory keeps this check from registering the agent CLIs on this machine.
+Run the contract test from the checkout root. The mise development environment supplies `just` and `jq`. The test also needs Perl and the Antigravity CLI on PATH. Stub hosts record the calls. After `--host none`, the test runs real `agy plugin validate --strict` on the staged plugin. A temporary data directory keeps this check from registering the agent CLIs on this machine.
 
 ```sh
-sh tests/test_install.sh
+mise -E dev exec -- sh tests/test_install.sh
 ```
 
 The test exits 0 when every case below holds.
 
 A first `--host all` replaces the old Claude marketplace path and the old Codex marketplace root with the staged `current` directory. It uninstalls three Grok entries and leaves one. It records Antigravity as `current/plugin`. The call log contains `claude plugin marketplace remove`, `codex plugin marketplace add`, and `grok plugin uninstall`.
 
-A second `--host all` updates the Claude marketplace, leaves that one Grok entry, and does not add a marketplace.
+A second `--host all` updates the Claude marketplace, leaves that one Grok entry, and reuses the same staged version. Changing a plugin file switches `current` to the updated version and preserves the previous copy. If Antigravity rejects a candidate, the installer leaves `current` in place and stops before registering any host.
 
 Automatic selection with only `claude` on PATH calls Claude, prints `Skipped codex`, and does not call Codex, Grok, or Antigravity. `--host all` with those three CLIs missing exits 1 before any copy.
 
@@ -56,4 +56,4 @@ With no supported CLI on PATH, `sh install.sh` exits 1 before any copy. `--host 
 
 A failed Codex marketplace add stops the installer before it adds the plugin.
 
-Grok removes every matching entry, then installs the staged plugin with `--trust`. Antigravity runs `agy plugin validate --strict` on the staged plugin before install.
+Grok removes every matching entry, then installs the staged plugin with `--trust`. Antigravity runs `agy plugin validate --strict` on the temporary copy before publishing it.

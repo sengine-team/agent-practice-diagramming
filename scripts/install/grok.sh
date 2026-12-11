@@ -3,21 +3,18 @@
 
 grok_count() {
 	capture grok plugin list --json
-	grok_entries=$(printf '%s\n' "$captured" | jq -r --arg n "$PLUGIN_NAME" \
-		'(if type == "array" then . else (.plugins // .installed // []) end) | map(select(.name == $n)) | length') ||
+	grok_entries=$(printf '%s\n' "$captured" | jq -er --arg n "$PLUGIN_NAME" \
+		'(if type == "array" then . else (.plugins // .installed) end) | map(select(.name == $n)) | length') ||
 		die 'cannot read the Grok plugin list'
 }
 
 uninstall_grok_entries() {
 	grok_count
-	count=$grok_entries
-	guard=$count
-	while [ "$count" -gt 0 ]; do
+	while [ "$grok_entries" -gt 0 ]; do
+		previous=$grok_entries
 		must grok plugin uninstall --confirm "$PLUGIN_NAME"
 		grok_count
-		count=$grok_entries
-		guard=$((guard - 1))
-		[ "$guard" -ge 0 ] || die 'grok still lists agent-practice-diagramming after uninstall'
+		[ "$grok_entries" -lt "$previous" ] || die 'Grok uninstall did not reduce the entry count'
 	done
 }
 

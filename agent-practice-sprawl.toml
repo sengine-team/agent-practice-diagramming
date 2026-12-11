@@ -1,7 +1,7 @@
 [growth]
 mode = "enforce"
 dup_min_lines = 8
-source = ["install.sh", "scripts/install/*.sh", "plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
+source = ["install.sh", "scripts/install/**", "plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = ["examples/**/*.svg"]
 vendor = []
@@ -57,8 +57,8 @@ owns = "Copy .env.just into newly created git worktrees."
 name = "installer"
 paths = ["install.sh", "scripts/install/**"]
 tests = ["tests/test_install.sh"]
-budget_lines = 659
-reason = "573 measured lines for the public installer, its host scripts, and the contract test, plus 15%."
+budget_lines = 651
+reason = "Measured installer source and contract test, with no allowance for growth."
 owns = "Stage one plugin copy and register or remove it on the selected agent hosts."
 
 [[module]]
