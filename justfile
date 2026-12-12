@@ -15,8 +15,12 @@ install *ARGS:
 setup-plantuml *ARGS:
     @plugin/skills/explain-with-plantuml/scripts/setup-plantuml "$@"
 
+# Wait for host CPU before heavy recipes. Skip when wait-for-cpu is not installed.
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Run the shell tests. Pass ShellSpec options or test paths to select cases.
-test *ARGS:
+test *ARGS: _wait-cpu
     #!/bin/sh
     set -eu
     if [ "${1-}" = --filter ]; then
@@ -96,10 +100,10 @@ agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
 # Run all repository checks.
-check: format-check-config lint lint-config test docs agent-practice-sprawl
+check: _wait-cpu format-check-config lint lint-config test docs agent-practice-sprawl
 
 # Full CI gate.
-ci: check
+ci: _wait-cpu check
 
 # Remove completed agent-practice-diagramming runs from the configured scratch directory.
 clean:
