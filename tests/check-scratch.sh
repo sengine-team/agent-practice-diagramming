@@ -30,10 +30,12 @@ set -- "$BUILD_SCRATCH_ROOT"/agent-practice-diagramming.*
 [ -d "$BUILD_SCRATCH_ROOT/agent-practice-diagramming.keep" ]
 [ -L "$BUILD_SCRATCH_ROOT/agent-practice-diagramming.link" ]
 macos_bin=$work/macos-bin
-mkdir "$macos_bin"
+mismatch_bin=$work/mismatch-bin
+mkdir "$macos_bin" "$mismatch_bin"
 cat >"$macos_bin/test" <<'MAC_TEST'
 #!/bin/sh
 [ "$1" = /dev/fd/9 ] && exit 1
+[ -x /bin/test ] && exec /bin/test "$@"
 exec /usr/bin/test "$@"
 MAC_TEST
 cat >"$macos_bin/rm" <<'MAC_RM'
@@ -60,8 +62,6 @@ chmod +x "$macos_bin/test" "$macos_bin/rm"
 macos_idle=$(PATH="$macos_bin:$PATH" scripts/with-build-scratch printenv TMPDIR)
 PATH="$macos_bin:$PATH" just clean
 [ ! -e "$macos_idle" ]
-mismatch_bin=$work/mismatch-bin
-mkdir "$mismatch_bin"
 cp "$macos_bin/test" "$mismatch_bin/"
 printf '%s\n' '#!/bin/sh' 'exit 1' >"$mismatch_bin/python3"
 chmod +x "$mismatch_bin/python3"
