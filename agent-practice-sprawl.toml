@@ -26,6 +26,14 @@ reason = "Size of the extracted notice functions and their setup test, plus 15%.
 owns = "Install the bundled notices and repair them for a verified managed launcher."
 
 [[module]]
+name = "diagram-check"
+paths = ["plugin/skills/explain-with-plantuml/scripts/diagram-check"]
+tests = ["tests/diagram-check_spec.sh", "tests/check-diagram-check.sh"]
+budget_lines = 723
+reason = "ap:ovr approved 723 on 2026-12-12: measured unified diagram-check CLI and its ShellSpec test suite."
+owns = "Validate PlantUML sources, render and inspect SVGs, check Markdown links and alt-text, and detect stale SVGs."
+
+[[module]]
 name = "renderer-setup"
 paths = ["plugin/skills/explain-with-plantuml/scripts/**"]
 budget_lines = 120
