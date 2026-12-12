@@ -1,17 +1,32 @@
 #!/bin/sh
 set -eu
 runtime=$(CDPATH='' cd -P "$(dirname "$0")/../runtime" && pwd -P)
+mise_bin() {
+	if found=$(mise -C "$runtime" which --tool "$1" "$2" 2>/dev/null); then
+		printf '%s\n' "$found"
+		return 0
+	fi
+	prefix=$(mise -C "$runtime" where "$1" 2>/dev/null) || return 1
+	for candidate in "$prefix/.mise-bins/$2" "$prefix/bin/$2" "$prefix/lib/jvm/bin/$2" "$prefix/lib/jvm/Contents/Home/bin/$2"; do
+		[ -x "$candidate" ] && [ ! -d "$candidate" ] && printf '%s\n' "$candidate" && return 0
+	done
+	return 1
+}
 if [ "${AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS:-}" != 1 ] && command -v mise >/dev/null; then
-	# Resolve in the installed skill while keeping the caller's directory for diagram paths.
-	find_tools() {
-		java=$(mise -C "$runtime" which --tool conda:openjdk java) && dot=$(mise -C "$runtime" which --tool conda:graphviz dot)
+	java=$(mise_bin conda:openjdk java) && dot=$(mise_bin conda:graphviz dot) || {
+		mise -C "$runtime" install conda:openjdk conda:graphviz >&2
+		java=$(mise_bin conda:openjdk java) && dot=$(mise_bin conda:graphviz dot)
 	}
-	find_tools 2>/dev/null || { mise -C "$runtime" install conda:openjdk conda:graphviz >&2 && find_tools; }
 else
-	{ java=$(command -v java) && dot=$(command -v dot); } || {
-		echo 'Put Java and Graphviz dot on PATH, or use mise with AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS unset.' >&2
-		exit 1
-	}
+	java=$(command -v java) && dot=$(command -v dot)
+fi || {
+	echo 'Put Java and Graphviz dot on PATH, or use mise with AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS unset.' >&2
+	exit 1
+}
+# macOS Graphviz omits its plugin config; conda's post-link runs dot -c, and mise skips it.
+if plugin_dir=$(CDPATH='' cd -P "$(dirname "$dot")/../lib/graphviz" 2>/dev/null && pwd -P); then
+	for config in "$plugin_dir"/config*; do [ -e "$config" ] && plugin_dir='' && break; done
+	[ -z "$plugin_dir" ] || "$dot" -c >/dev/null || exit
 fi
 export GRAPHVIZ_DOT="$dot"
 exec "$java" -Djava.awt.headless=true -jar "$runtime/plantuml.jar" "$@"

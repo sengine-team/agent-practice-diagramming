@@ -4,6 +4,21 @@ root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
 launcher=$root/plugin/skills/explain-with-plantuml/scripts/plantuml
 work=$(mktemp -d "${TMPDIR:-/tmp}/diagram-render.XXXXXXXX")
 trap 'rm -rf "$work"' 0
+# PlantUML puts a non-breaking space in its own text node between wrapped words.
+# Font metrics move those nodes. Compare the words, in order.
+svg_labels() {
+	xmllint --xpath '//*[local-name()="text"]/text()' "$1" >"$work/raw-labels" || return $?
+	LC_ALL=C awk '
+		BEGIN { nbsp = sprintf("%c%c", 194, 160) }
+		{
+			line = $0
+			gsub(nbsp, "", line)
+			gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+			if (line != "") words = (words == "" ? line : words " " line)
+		}
+		END { print words }
+	' "$work/raw-labels"
+}
 case $1 in
 bundle)
 	cp -R plugin/skills/explain-with-plantuml "$work/installed skill"
@@ -29,7 +44,7 @@ guides)
 			cp "$(dirname "$doc")/$source" "$work/input.puml"
 			"$launcher" -failfast2 -tsvg "$work/input.puml"
 			for svg in "$work/input.svg" "$(dirname "$doc")/$link"; do
-				xmllint --xpath '//*[local-name()="text"]/text()' "$svg" >"$work/${svg##*/}.labels"
+				svg_labels "$svg" >"$work/${svg##*/}.labels"
 				rsvg-convert -o "$work/preview.png" "$svg"
 			done
 			diff "$work/input.svg.labels" "$work/${link##*/}.labels"

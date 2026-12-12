@@ -36,6 +36,12 @@ jobs:
           mise_env: dev
           cache: false
 
+      # macOS runners have no flock. The scratch scripts require util-linux
+      # compatible flags, which the Homebrew flock formula provides.
+      - name: Install flock
+        if: runner.os == 'macOS'
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install flock
+
       # tests/test_install.sh calls the Antigravity CLI. Hosted runners do
       # not have agy, so they lint, run the other ShellSpec examples, and
       # smoke-test install.sh. A runner with agy runs the full suite.

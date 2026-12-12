@@ -2,6 +2,7 @@
 set -eu
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/plantuml-runtime.XXXXXXXX")
+original_path=$PATH
 trap 'rm -rf "$work"' 0
 mkdir "$work/tools" "$work/with-mise"
 test_shell=$(command -v "${TEST_SHELL:-sh}")
@@ -53,3 +54,42 @@ unset AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS
 export PATH="$work/tools"
 "$test_shell" "$launcher" -failfast2 -tsvg -o "$work/no-mise" "$work/input.puml"
 [ -s "$work/no-mise/input.svg" ]
+
+# mise which only exposes .mise-bins. A macOS JDK lives under lib/jvm, and
+# that platform's Graphviz package ships no plugin config until dot -c.
+mac=$work/mac-prefix
+PATH="$original_path" mkdir -p "$mac/lib/jvm/Contents/Home/bin" "$mac/bin" "$mac/lib/graphviz" "$work/mac-mise"
+PATH="$original_path" cat >"$mac/bin/dot" <<'DOT'
+#!/bin/sh
+set -eu
+printf '%s\n' "$*" >>"$MAC_LOG"
+DOT
+PATH="$original_path" cat >"$mac/lib/jvm/Contents/Home/bin/java" <<'JAVA'
+#!/bin/sh
+set -eu
+printf '%s\n' "$GRAPHVIZ_DOT" >>"$MAC_LOG"
+JAVA
+PATH="$original_path" cat >"$work/mac-mise/mise" <<'MISE'
+#!/bin/sh
+set -eu
+[ "$1" = -C ]
+[ -f "$2/mise.toml" ]
+if [ "$3" = which ]; then
+	exit 1
+fi
+[ "$3" = where ]
+printf '%s\n' "$MAC_PREFIX"
+MISE
+PATH="$original_path" chmod +x "$mac/bin/dot" "$mac/lib/jvm/Contents/Home/bin/java" "$work/mac-mise/mise"
+export MAC_PREFIX="$mac" MAC_LOG="$work/mac.log" PATH="$work/mac-mise:$work/tools"
+: >"$MAC_LOG"
+"$test_shell" "$launcher" -version
+PATH="$original_path" grep -Fxq -- '-c' "$MAC_LOG"
+PATH="$original_path" grep -Fxq -- "$mac/bin/dot" "$MAC_LOG"
+printf '%s\n' 'present' >"$mac/lib/graphviz/config8"
+: >"$MAC_LOG"
+"$test_shell" "$launcher" -version
+if PATH="$original_path" grep -Fxq -- '-c' "$MAC_LOG"; then
+	exit 1
+fi
+PATH="$original_path" grep -Fxq -- "$mac/bin/dot" "$MAC_LOG"
