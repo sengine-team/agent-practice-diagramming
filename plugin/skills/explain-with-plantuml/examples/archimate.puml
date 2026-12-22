@@ -1,0 +1,7 @@
+@startuml
+title Example: Who implements product search?
+!include <archimate/Archimate>
+Application_Component(catalog, "Catalog API")
+Application_Service(search, "Product search")
+Rel_Realization(catalog, search, "implements")
+@enduml

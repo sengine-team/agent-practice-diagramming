@@ -1,0 +1,620 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P)
+check_stale=0
+write_svg=0
+no_render=0
+require_comments=1
+max_aspect=4
+min_alt=20
+plantuml_cmd=''
+stdlib_cache=''
+failures=0
+checked=0
+rendered_svg=''
+
+usage() {
+	cat >&2 <<'EOF'
+usage: diagram-check [--check-stale] [--write] [--no-render] [--allow-no-comments]
+                     [--max-aspect N] [--min-alt N] [--plantuml CMD] [--] [path ...]
+EOF
+	exit 2
+}
+
+record_err() {
+	printf 'diagram-check: %s\n' "$1" >&2
+	failures=$((failures + 1))
+}
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/diagram-check.XXXXXXXX")
+trap 'rm -rf "$work"' 0
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+check_explicit_plantuml() {
+	command -v "$plantuml_cmd" >/dev/null 2>&1 && return 0
+	record_err "plantuml command not found: $plantuml_cmd"
+	return 1
+}
+
+resolve_plantuml() {
+	if [ -n "$plantuml_cmd" ]; then
+		check_explicit_plantuml
+		return $?
+	fi
+	if [ -x "$script_dir/plantuml" ]; then
+		plantuml_cmd=$script_dir/plantuml
+		return 0
+	fi
+	plantuml_cmd=$(command -v plantuml 2>/dev/null) && return 0
+	record_err 'plantuml command not found on PATH or beside diagram-check'
+	return 1
+}
+
+load_stdlib() {
+	[ -z "$stdlib_cache" ] || return 0
+	resolve_plantuml || return 1
+	stdlib_cache=$work/stdlib.txt
+	"$plantuml_cmd" -stdlib 2>/dev/null |
+		awk '
+			/^[[:space:]]*$/ { next }
+			/^Version / || /^Delivered by / { next }
+			{
+				gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+				print tolower($0)
+			}
+		' >"$stdlib_cache"
+}
+
+check_stdlib_include() {
+	cs_file=$1
+	cs_ln=$2
+	cs_raw=$3
+	cs_inner=${cs_raw#<}
+	cs_inner=${cs_inner%>}
+	cs_lib=${cs_inner%%/*}
+	cs_lib_lc=$(printf '%s' "$cs_lib" | tr '[:upper:]' '[:lower:]')
+	load_stdlib || return 1
+	if ! grep -Fxq "$cs_lib_lc" "$stdlib_cache"; then
+		record_err "$cs_file:$cs_ln: unknown stdlib library '<$cs_lib>' in $cs_raw"
+		return 1
+	fi
+	return 0
+}
+
+check_local_include() {
+	cl_file=$1
+	cl_ln=$2
+	cl_target=$3
+	case $cl_target in
+	/*) cl_resolved=$cl_target ;;
+	*) cl_resolved=$(dirname "$cl_file")/$cl_target ;;
+	esac
+	if [ -f "$cl_resolved" ] || [ -f "$cl_resolved.puml" ] || [ -f "$cl_resolved.iuml" ]; then
+		return 0
+	fi
+	record_err "$cl_file:$cl_ln: missing local include: $cl_target"
+	return 1
+}
+
+check_single_include() {
+	csi_file=$1
+	csi_ln=$2
+	csi_dir=$3
+	csi_raw=$4
+	csi_target=${csi_raw%%!*}
+	csi_target=${csi_target#\"}
+	csi_target=${csi_target%\"}
+	case $csi_dir in
+	!includeurl)
+		record_err "$csi_file:$csi_ln: forbidden remote include: $csi_raw"
+		return 1
+		;;
+	esac
+	csi_target_lc=$(printf '%s' "$csi_target" | tr '[:upper:]' '[:lower:]')
+	case $csi_target_lc in
+	http://* | https://* | ftp://*)
+		record_err "$csi_file:$csi_ln: forbidden remote include: $csi_raw"
+		return 1
+		;;
+	esac
+	case $csi_target in
+	\<*\>)
+		check_stdlib_include "$csi_file" "$csi_ln" "$csi_target"
+		return $?
+		;;
+	*)
+		check_local_include "$csi_file" "$csi_ln" "$csi_target"
+		return $?
+		;;
+	esac
+}
+
+check_puml_includes() {
+	cpi_file=$1
+	awk '
+		BEGIN { blk = 0; q = sprintf("%c", 39) }
+		{
+			line = $0
+			if (blk) {
+				if (index(line, q "/") > 0) blk = 0
+				next
+			}
+			if (match(line, "^[[:space:]]*/" q)) {
+				if (index(line, q "/") == 0) blk = 1
+				next
+			}
+			if (match(line, "^[[:space:]]*" q)) next
+			low = tolower(line)
+			if (low ~ /^[[:space:]]*!include(_many|_once|url)?[[:space:]]+/) {
+				sub(/^[[:space:]]+/, "", line)
+				dir = line
+				sub(/[[:space:]].*$/, "", dir)
+				tgt = line
+				sub(/^[^[:space:]]+[[:space:]]+/, "", tgt)
+				sub(/[[:space:]]+$/, "", tgt)
+				printf "%d\t%s\t%s\n", NR, tolower(dir), tgt
+			}
+		}
+	' "$cpi_file" >"$work/includes.tsv"
+	cpi_rc=0
+	cpi_tab=$(printf '\t')
+	while IFS=$cpi_tab read -r cpi_ln cpi_dir cpi_tgt; do
+		[ -n "$cpi_ln" ] || continue
+		check_single_include "$cpi_file" "$cpi_ln" "$cpi_dir" "$cpi_tgt" || cpi_rc=1
+	done <"$work/includes.tsv"
+	return "$cpi_rc"
+}
+
+check_puml_comments() {
+	cpc_file=$1
+	[ "$require_comments" -eq 1 ] || return 0
+	if grep -Eq "^[[:space:]]*'[[:space:]]*[^[:space:]']|/'[[:space:]]*[^[:space:]'/]" "$cpc_file"; then
+		return 0
+	fi
+	record_err "$cpc_file: missing source comments (add ' ... comments citing sources or basis)"
+	return 1
+}
+
+extract_svg_texts() {
+	if command -v xmllint >/dev/null 2>&1; then
+		xmllint --xpath '//*[local-name()="text"]/text()' "$1" 2>/dev/null || true
+		return 0
+	fi
+	awk '
+		{
+			s = $0
+			while (match(s, /<text[^>]*>[^<]*<\/text>/)) {
+				m = substr(s, RSTART, RLENGTH)
+				sub(/^<text[^>]*>/, "", m)
+				sub(/<\/text>$/, "", m)
+				print m
+				s = substr(s, RSTART + RLENGTH)
+			}
+		}
+	' "$1"
+}
+
+extract_svg_words() {
+	extract_svg_texts "$1" >"$work/raw-labels"
+	LC_ALL=C awk '
+		BEGIN { nbsp = sprintf("%c%c", 194, 160) }
+		{
+			line = $0
+			gsub(nbsp, "", line)
+			gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+			if (line != "") words = (words == "" ? line : words " " line)
+		}
+		END { print words }
+	' "$work/raw-labels"
+}
+
+check_svg_macros() {
+	csm_svg=$1
+	csm_label=$2
+	extract_svg_texts "$csm_svg" >"$work/svg-texts"
+	csm_hit=$(grep -Em 1 '(\$[A-Za-z_][A-Za-z0-9_]*\(|%[A-Za-z_][A-Za-z0-9_]*\(|^[[:space:]]*!(include|define|procedure|function|ifdef|ifndef|if|else|endif|unquoted)([[:space:]]|$)|^[[:space:]]*(Person|Person_Ext|System|System_Ext|SystemDb|Container|Container_Ext|ContainerDb|Component|Component_Ext|Rel|Rel_U|Rel_D|Rel_L|Rel_R|Boundary|System_Boundary|Container_Boundary|Enterprise_Boundary|LAYOUT_[A-Z_]+|HIDE_STEREOTYPE)\()' "$work/svg-texts" || true)
+	if [ -n "$csm_hit" ]; then
+		record_err "$csm_label: unexpanded macro in SVG text: $csm_hit"
+		return 1
+	fi
+	return 0
+}
+
+check_svg_aspect() {
+	csa_svg=$1
+	csa_label=$2
+	csa_dims=$(awk '
+		/<svg/ {
+			line = $0
+			if (match(line, /viewBox="[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+"/)) {
+				vb = substr(line, RSTART + 9, RLENGTH - 10)
+				n = split(vb, a, /[[:space:]]+/)
+				if (n == 4) { print a[3], a[4]; exit }
+			}
+			w = ""; h = ""
+			if (match(line, /width="[0-9.]+/)) {
+				w = substr(line, RSTART + 7, RLENGTH - 7)
+			}
+			if (match(line, /height="[0-9.]+/)) {
+				h = substr(line, RSTART + 8, RLENGTH - 8)
+			}
+			if (w != "" && h != "") { print w, h; exit }
+		}
+	' "$csa_svg")
+	if [ -z "$csa_dims" ]; then
+		record_err "$csa_label: missing SVG viewBox/dimensions"
+		return 1
+	fi
+	csa_msg=$(printf '%s\n' "$csa_dims" | awk -v max="$max_aspect" '
+		{
+			w = $1 + 0; h = $2 + 0
+			if (w <= 0 || h <= 0) { printf "non-positive SVG dimensions %sx%s", $1, $2; exit }
+			r = (w >= h) ? (w / h) : (h / w)
+			if (r > max + 0) printf "extreme aspect ratio %sx%s (%.2f:1 > %s:1)", $1, $2, r, max
+		}
+	')
+	if [ -n "$csa_msg" ]; then
+		record_err "$csa_label: $csa_msg"
+		return 1
+	fi
+	return 0
+}
+
+inspect_svg() {
+	is_svg=$1
+	is_label=$2
+	if [ ! -s "$is_svg" ] || ! grep -q '<svg' "$is_svg"; then
+		record_err "$is_label: missing or empty <svg> root"
+		return 1
+	fi
+	if command -v xmllint >/dev/null 2>&1 && ! xmllint --noout "$is_svg" 2>/dev/null; then
+		record_err "$is_label: invalid SVG XML"
+		return 1
+	fi
+	check_svg_macros "$is_svg" "$is_label" || true
+	check_svg_aspect "$is_svg" "$is_label" || true
+}
+
+report_render_failure() {
+	rrf_file=$1
+	rrf_rc=$2
+	rrf_lines=$(grep -E 'Error line [0-9]+' "$work/render.log" || true)
+	if [ -n "$rrf_lines" ]; then
+		printf '%s\n' "$rrf_lines" | while IFS= read -r rrf_eline; do
+			printf 'diagram-check: %s: %s\n' "$rrf_file" "$rrf_eline" >&2
+		done
+		failures=$((failures + 1))
+		return 1
+	fi
+	rrf_first=$(head -n 5 "$work/render.log" | tr '\n' ' ')
+	record_err "$rrf_file: PlantUML render failed (exit $rrf_rc): $rrf_first"
+	return 1
+}
+
+render_puml() {
+	rp_file=$1
+	rendered_svg=''
+	resolve_plantuml || return 1
+	rp_dir=$(CDPATH='' cd -P "$(dirname "$rp_file")" && pwd -P)
+	rp_abs=$rp_dir/$(basename "$rp_file")
+	rp_stem=$(basename "$rp_file" .puml)
+	rp_stem=${rp_stem%.iuml}
+	rm -rf "$work/out"
+	mkdir -p "$work/out"
+	rp_rc=0
+	"$plantuml_cmd" -tsvg -o "$work/out" "$rp_abs" >"$work/render.log" 2>&1 || rp_rc=$?
+	if [ "$rp_rc" -ne 0 ]; then
+		report_render_failure "$rp_file" "$rp_rc"
+		return 1
+	fi
+	if [ -f "$work/out/$rp_stem.svg" ]; then
+		rendered_svg=$work/out/$rp_stem.svg
+		return 0
+	fi
+	for rp_cand in "$work/out"/*.svg; do
+		[ -f "$rp_cand" ] && rendered_svg=$rp_cand && return 0
+	done
+	record_err "$rp_file: PlantUML produced no SVG"
+	return 1
+}
+
+extract_src_pi() {
+	sed -n 's/.*\(<?plantuml-src [^?]*?>\).*/\1/p' "$1" | head -n 1
+}
+
+renderer_versions() {
+	rv_pver=$("$plantuml_cmd" -version 2>/dev/null | sed -n 's/^PlantUML version \([^ ]*\).*/\1/p' | head -n 1)
+	rv_gver=$(dot -V 2>&1 | sed -n 's/.*graphviz version \([^ ]*\).*/\1/p' | head -n 1 || true)
+	printf 'plantuml %s\ngraphviz %s\n' "$rv_pver" "$rv_gver"
+}
+
+check_stale_bytes_by_versions() {
+	sb_file=$1
+	sb_fresh=$2
+	sb_committed=$3
+	sb_ver_file=$(dirname "$sb_committed")/render-versions.txt
+	[ -f "$sb_ver_file" ] || return 0
+	sb_have=$(renderer_versions)
+	sb_want=$(cat "$sb_ver_file")
+	[ "$sb_have" = "$sb_want" ] || return 0
+	sed 's/<?plantuml[^?]*?>//g' "$sb_fresh" >"$work/fresh.nometa"
+	sed 's/<?plantuml[^?]*?>//g' "$sb_committed" >"$work/committed.nometa"
+	if ! cmp -s "$work/fresh.nometa" "$work/committed.nometa"; then
+		record_err "$sb_file: stale: $sb_committed bytes differ from fresh render"
+		return 1
+	fi
+	return 0
+}
+
+check_stale_svg() {
+	st_file=$1
+	st_fresh=$2
+	st_committed=${st_file%.puml}.svg
+	if [ ! -f "$st_committed" ]; then
+		record_err "$st_file: stale: missing SVG $st_committed"
+		return 1
+	fi
+	cmp -s "$st_fresh" "$st_committed" && return 0
+	st_c_pi=$(extract_src_pi "$st_committed")
+	st_f_pi=$(extract_src_pi "$st_fresh")
+	if [ -n "$st_c_pi" ] && [ "$st_c_pi" != "$st_f_pi" ]; then
+		record_err "$st_file: stale: $st_committed does not match source"
+		return 1
+	fi
+	extract_svg_words "$st_fresh" >"$work/fresh.words"
+	extract_svg_words "$st_committed" >"$work/committed.words"
+	if ! cmp -s "$work/fresh.words" "$work/committed.words"; then
+		record_err "$st_file: stale: $st_committed labels differ from fresh render"
+		return 1
+	fi
+	if [ -z "$st_c_pi" ]; then
+		check_stale_bytes_by_versions "$st_file" "$st_fresh" "$st_committed" || return 1
+	fi
+	return 0
+}
+
+write_verified_svg() {
+	wv_file=$1
+	wv_fresh=$2
+	wv_dest=${wv_file%.puml}.svg
+	wv_dir=$(dirname "$wv_dest")
+	wv_tmp=$(mktemp "$wv_dir/.diagram-check.XXXXXXXX")
+	cp "$wv_fresh" "$wv_tmp"
+	mv "$wv_tmp" "$wv_dest"
+	if [ -f "$wv_dir/render-versions.txt" ]; then
+		renderer_versions >"$wv_dir/render-versions.txt"
+	fi
+}
+
+check_puml() {
+	cp_file=$1
+	checked=$((checked + 1))
+	cp_inc_ok=1
+	check_puml_includes "$cp_file" || cp_inc_ok=0
+	grep -Eq '^[[:space:]]*@start[a-z]+' "$cp_file" || return 0
+	check_puml_comments "$cp_file" || true
+	[ "$no_render" -eq 0 ] || return 0
+	[ "$cp_inc_ok" -eq 1 ] || return 0
+	render_puml "$cp_file" || return 0
+	cp_before_err=$failures
+	inspect_svg "$rendered_svg" "$cp_file"
+	if [ "$write_svg" -eq 1 ] && [ "$failures" -eq "$cp_before_err" ]; then
+		write_verified_svg "$cp_file" "$rendered_svg"
+	fi
+	if [ "$check_stale" -eq 1 ]; then
+		check_stale_svg "$cp_file" "$rendered_svg" || true
+	fi
+}
+
+is_relative_link() {
+	irl_lc=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+	case $irl_lc in
+	http://* | https://* | file://* | /* | '') return 1 ;;
+	*) return 0 ;;
+	esac
+}
+
+check_alt_text() {
+	cat_md=$1
+	cat_ln=$2
+	cat_alt=$3
+	cat_tgt=$4
+	cat_trimmed=$(printf '%s' "$cat_alt" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+	if [ -z "$cat_trimmed" ]; then
+		record_err "$cat_md:$cat_ln: missing alt-text for $cat_tgt"
+		return 1
+	fi
+	cat_low=$(printf '%s' "$cat_trimmed" | tr '[:upper:]' '[:lower:]')
+	case $cat_low in
+	diagram | image | chart | figure | architecture | flow | svg | todo | tbd)
+		record_err "$cat_md:$cat_ln: generic alt-text '$cat_trimmed' for $cat_tgt"
+		return 1
+		;;
+	esac
+	if [ "${#cat_trimmed}" -lt "$min_alt" ]; then
+		record_err "$cat_md:$cat_ln: alt-text too short (${#cat_trimmed} < $min_alt chars) for $cat_tgt"
+		return 1
+	fi
+	return 0
+}
+
+check_md_img() {
+	cmi_md=$1
+	cmi_ln=$2
+	cmi_raw=$3
+	cmi_alt=$4
+	cmi_clean=${cmi_raw%%#*}
+	cmi_clean=${cmi_clean%%\?*}
+	check_alt_text "$cmi_md" "$cmi_ln" "$cmi_alt" "$cmi_raw" || true
+	if ! is_relative_link "$cmi_clean"; then
+		record_err "$cmi_md:$cmi_ln: diagram link must be relative: $cmi_raw"
+		return 0
+	fi
+	cmi_resolved=$(dirname "$cmi_md")/$cmi_clean
+	if [ ! -f "$cmi_resolved" ]; then
+		record_err "$cmi_md:$cmi_ln: missing diagram image: $cmi_raw"
+		return 0
+	fi
+	inspect_svg "$cmi_resolved" "$cmi_resolved"
+	cmi_comp=${cmi_resolved%.svg}.puml
+	cmi_want=${cmi_clean#./}
+	cmi_want=${cmi_want%.svg}.puml
+	if [ -f "$cmi_comp" ] && ! grep -Fxq "$cmi_want" "$work/md-puml-links.txt"; then
+		record_err "$cmi_md:$cmi_ln: missing relative link to companion source $cmi_want"
+	fi
+}
+
+check_md_puml() {
+	cmp_md=$1
+	cmp_ln=$2
+	cmp_raw=$3
+	cmp_clean=${cmp_raw%%#*}
+	cmp_clean=${cmp_clean%%\?*}
+	if ! is_relative_link "$cmp_clean"; then
+		record_err "$cmp_md:$cmp_ln: diagram source link must be relative: $cmp_raw"
+		return 0
+	fi
+	cmp_resolved=$(dirname "$cmp_md")/$cmp_clean
+	if [ ! -f "$cmp_resolved" ]; then
+		record_err "$cmp_md:$cmp_ln: missing diagram source: $cmp_raw"
+	fi
+}
+
+check_markdown() {
+	cm_md=$1
+	checked=$((checked + 1))
+	awk '
+		/^[[:space:]]*```/ || /^[[:space:]]*~~~/ { fence = !fence; next }
+		fence { next }
+		{
+			s = $0
+			while (match(s, /!\[[^]]*\]\([^)]+\)/)) {
+				m = substr(s, RSTART, RLENGTH)
+				alt = m; sub(/^!\[/, "", alt); sub(/\]\(.*/, "", alt)
+				tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt)
+				clean = tgt; sub(/[#?].*$/, "", clean)
+				if (tolower(clean) ~ /\.svg$/) printf "IMG\t%d\t%s\t%s\n", NR, tgt, alt
+				s = substr(s, RSTART + RLENGTH)
+			}
+			s = $0
+			gsub(/!\[[^]]*\]\([^)]+\)/, "", s)
+			while (match(s, /\[[^]]*\]\([^)]+\)/)) {
+				m = substr(s, RSTART, RLENGTH)
+				tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt)
+				clean = tgt; sub(/[#?].*$/, "", clean)
+				if (tolower(clean) ~ /\.puml$/) printf "PUML\t%d\t%s\n", NR, tgt
+				s = substr(s, RSTART + RLENGTH)
+			}
+		}
+	' "$cm_md" >"$work/md-links.tsv"
+	cm_tab=$(printf '\t')
+	awk -F '\t' '$1 == "PUML" { t = $3; sub(/[#?].*$/, "", t); sub(/^\.\//, "", t); print t }' "$work/md-links.tsv" >"$work/md-puml-links.txt"
+	while IFS=$cm_tab read -r cm_kind cm_ln cm_tgt cm_alt; do
+		case $cm_kind in
+		IMG) check_md_img "$cm_md" "$cm_ln" "$cm_tgt" "$cm_alt" ;;
+		PUML) check_md_puml "$cm_md" "$cm_ln" "$cm_tgt" ;;
+		esac
+	done <"$work/md-links.tsv"
+}
+
+check_dir() {
+	cd_dir=$1
+	find "$cd_dir" \
+		\( -name '.git' -o -name 'node_modules' -o -name '.agent-practice-*' \) -prune \
+		-o -type f \( -name '*.puml' -o -name '*.md' \) -print |
+		LC_ALL=C sort >"$work/dir-files.txt"
+	while IFS= read -r cd_file; do
+		[ -n "$cd_file" ] || continue
+		case $cd_file in
+		*.puml) check_puml "$cd_file" ;;
+		*.md) check_markdown "$cd_file" ;;
+		esac
+	done <"$work/dir-files.txt"
+}
+
+check_target() {
+	ct_target=$1
+	if [ -d "$ct_target" ]; then
+		check_dir "$ct_target"
+		return 0
+	fi
+	if [ ! -f "$ct_target" ]; then
+		record_err "$ct_target: path not found"
+		return 0
+	fi
+	case $ct_target in
+	*.puml | *.iuml) check_puml "$ct_target" ;;
+	*.md) check_markdown "$ct_target" ;;
+	*.svg)
+		checked=$((checked + 1))
+		inspect_svg "$ct_target" "$ct_target"
+		;;
+	*) record_err "$ct_target: unsupported file type (expected .puml, .md, .svg, or directory)" ;;
+	esac
+}
+
+validate_positive_num() {
+	case $1 in
+	'' | *[!0-9.]*) usage ;;
+	esac
+}
+
+validate_uint() {
+	case $1 in
+	'' | *[!0-9]*) usage ;;
+	esac
+}
+
+while [ "$#" -gt 0 ]; do
+	case $1 in
+	--check-stale) check_stale=1 ;;
+	--write) write_svg=1 ;;
+	--no-render) no_render=1 ;;
+	--allow-no-comments) require_comments=0 ;;
+	--max-aspect)
+		[ "$#" -ge 2 ] || usage
+		validate_positive_num "$2"
+		max_aspect=$2
+		shift
+		;;
+	--min-alt)
+		[ "$#" -ge 2 ] || usage
+		validate_uint "$2"
+		min_alt=$2
+		shift
+		;;
+	--plantuml)
+		[ "$#" -ge 2 ] || usage
+		plantuml_cmd=$2
+		shift
+		;;
+	-h | --help) usage ;;
+	--)
+		shift
+		break
+		;;
+	-*) usage ;;
+	*) break ;;
+	esac
+	shift
+done
+
+if [ "$#" -eq 0 ]; then
+	if [ -d docs/diagrams ]; then
+		set -- docs/diagrams
+	else
+		usage
+	fi
+fi
+
+for target in "$@"; do
+	check_target "$target"
+done
+
+if [ "$failures" -gt 0 ]; then
+	exit 1
+fi
+printf 'diagram-check: OK (%d checked)\n' "$checked"

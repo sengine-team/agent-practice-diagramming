@@ -1,0 +1,123 @@
+[growth]
+mode = "enforce"
+dup_min_lines = 8
+source = ["install.sh", "scripts/install/**", "plugin/skills/**/*.md", "scripts/*", "scripts/lib/*.pl", "plugin/skills/*/scripts/*", "examples/**/*.puml"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = ["examples/**/*.svg"]
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = false
+max_unpushed_commits = 30
+
+[layers]
+order = ["app", "runtime", "notices"]
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 280
+reason = "Owner approved 280 on 2026-12-01: nine behavior tests and fixtures remain after removing duplication."
+
+[[module]]
+name = "renderer-notices"
+paths = ["plugin/skills/explain-with-plantuml/scripts/plantuml-notices.sh"]
+tests = ["tests/check-setup.sh"]
+budget_lines = 68
+reason = "Size of the extracted notice functions and their setup test, plus 15%."
+owns = "Install the bundled notices and repair them for a verified managed launcher."
+consumers = ["renderer-setup"]
+layer = "notices"
+may_import = []
+public = ["plugin/skills/explain-with-plantuml/scripts/plantuml-notices.sh"]
+
+[[module]]
+name = "diagram-check"
+paths = ["plugin/skills/explain-with-plantuml/scripts/diagram-check"]
+tests = ["tests/diagram-check_spec.sh", "tests/check-diagram-check.sh"]
+budget_lines = 723
+reason = "ap:ovr approved 723 on 2026-12-12: measured unified diagram-check CLI and its ShellSpec test suite."
+owns = "Validate PlantUML sources, render and inspect SVGs, check Markdown links and alt-text, and detect stale SVGs."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "renderer-setup"
+tests = ["tests/check-setup.sh"]
+consumers = ["installer"]
+paths = ["plugin/skills/explain-with-plantuml/scripts/**"]
+budget_lines = 120
+reason = "Verify and run the bundled PlantUML release with the selected Java and Graphviz."
+owns = "Verify the active renderer and install a working PlantUML command when needed."
+layer = "runtime"
+may_import = ["renderer-notices"]
+public = []
+
+[[module]]
+name = "skill-references"
+paths = ["plugin/skills/*/references/**", "plugin/skills/*/examples/**/*.md"]
+budget_lines = 250
+reason = "Owner approved 250 on 2026-12-01: on-demand references load only when a skill needs them."
+owns = "Notation, render fixes, Salt wireframes and worked examples that skills load on demand."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "skills"
+paths = ["plugin/skills/**"]
+budget_lines = 120
+reason = "Owner approved 120 on 2026-12-01: packing paragraphs to hit 100 hurt readability."
+owns = "Explain plans and systems visually in conversation, illustrate passages, and survey repositories."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "worktree-hook"
+paths = ["scripts/copy-build-scratch-env"]
+budget_lines = 96
+reason = "Verbatim copy of the Agent Practice Builds worktree hook (1def2aa), 83 lines, plus 15%. Listed before scratch so it matches first. Change it in that repo, not here. Owner to review."
+owns = "Copy .env.just into newly created git worktrees."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "installer"
+paths = ["install.sh", "scripts/install/**"]
+tests = ["tests/test_install.sh"]
+budget_lines = 651
+reason = "Measured installer source and contract test, with no allowance for growth."
+owns = "Stage one plugin copy and register or remove it on the selected agent hosts."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "scratch"
+paths = ["scripts/clean-build-scratch", "scripts/with-build-scratch"]
+budget_lines = 140
+reason = "Owner approved 140 on 2026-12-02: shared Agent Practice Builds scratch scripts replace the Perl lock helper."
+owns = "Isolate test runs and reclaim finished scratch directories."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "pilots"
+paths = ["examples/**/*.puml"]
+budget_lines = 120
+reason = "Two document illustrations and three conversation drawings, including a revised preview."
+owns = "Demonstrate document illustrations, builder discussions, and conversations where a person corrects an agent."
+layer = "app"
+may_import = []
+public = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Set by sprawl init 2026-11-29: current size plus 15%. Owner to review."

@@ -1,0 +1,7 @@
+---
+# Prose keeps one paragraph per line; docs/issues/TEMPLATE.md uses <placeholder>
+# markers and a leading agent-practice-docs ignore comment before frontmatter.
+config:
+  MD013: false
+ignores:
+  - "docs/issues/TEMPLATE.md"

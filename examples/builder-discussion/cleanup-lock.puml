@@ -1,0 +1,25 @@
+@startuml
+' agent-practice-diagramming scripts/with-build-scratch holds flock on the run directory, then writes the marker and runs.
+' scripts/clean-build-scratch: a busy directory fails the nonblocking lock and is skipped.
+' Removal also checks owner, marker and locked directory identity.
+' tests/check-scratch.sh exercises nested active runs and a completed run.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+hide footbox
+title Can cleanup remove an active test directory?
+participant "Test wrapper" as run
+participant "Run directory" as dir
+participant "just clean" as clean
+run -> dir : Lock, then mark the run
+group While the test runs
+clean -> dir : Try to lock
+dir --> clean : Busy — skip this run
+end
+note over dir : Last holder closes the lock descriptor
+group A later cleanup
+clean -> dir : Acquire lock
+clean -> dir : Recheck marker and identity
+clean -> dir : Remove eligible run
+end
+@enduml

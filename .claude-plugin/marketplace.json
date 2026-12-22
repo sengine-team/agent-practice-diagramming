@@ -1,0 +1,13 @@
+{
+  "name": "agent-practice-diagramming-local",
+  "owner": {
+    "name": "Agent Practice Diagramming maintainers"
+  },
+  "plugins": [
+    {
+      "name": "agent-practice-diagramming",
+      "source": "./plugin"
+    }
+  ],
+  "description": "Use PlantUML in conversations with people and builders, create visual documentation, illustrate passages, or survey a repository."
+}

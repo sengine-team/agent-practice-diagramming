@@ -1,0 +1,8 @@
+---
+# Workflows use the trigger key "on". Action pins exceed 80 characters.
+extends: default
+rules:
+  truthy:
+    check-keys: false
+  line-length:
+    max: 120

@@ -1,0 +1,9 @@
+@startuml
+title Example: Where does the worker save a preview?
+!include <awslib20/AWSCommon>
+!include <awslib20/Compute/Lambda>
+!include <awslib20/Storage/SimpleStorageService>
+Lambda(worker, "Thumbnail worker", "Node.js")
+SimpleStorageService(bucket, "Preview bucket", "S3")
+worker --> bucket : Writes thumbnail
+@enduml

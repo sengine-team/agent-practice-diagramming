@@ -1,0 +1,40 @@
+@startuml
+' Question: which java and dot does the bundled launcher use, and how does a .puml become an SVG?
+' Sources:
+'   plugin/skills/explain-with-plantuml/scripts/plantuml: runtime is ../runtime beside the script.
+'   - mise path unless AGENT_PRACTICE_DIAGRAMMING_USE_SYSTEM_TOOLS=1 or mise is missing.
+'   - mise -C runtime which --tool conda:openjdk / conda:graphviz; install both if either is missing.
+'   - otherwise java and dot from PATH, else exit 1 with a message.
+'   - export GRAPHVIZ_DOT, exec java -Djava.awt.headless=true -jar runtime/plantuml.jar "$@".
+'   plugin/skills/explain-with-plantuml/runtime/mise.toml: openjdk 21.0.13.1, graphviz 14.1.2.
+'   tests/check-runtime.sh covers all three paths with stub tools.
+skinparam backgroundColor #FAFAF8
+skinparam defaultFontSize 15
+skinparam shadowing false
+title How a skill renders a diagram
+
+start
+:Skill runs scripts/plantuml
+-failfast2 -tsvg diagram.puml
+from the caller's directory;
+if (mise on PATH, and\nsystem tools\nnot requested?) then (yes)
+  :Ask mise in runtime/ for
+  conda:openjdk java and
+  conda:graphviz dot;
+  if (Both installed?) then (no)
+    :mise install both
+    pinned tools;
+  endif
+else (no)
+  if (java and dot on PATH?) then (no)
+    :Print how to get them;
+    stop
+  endif
+endif
+:Set GRAPHVIZ_DOT to the chosen dot;
+:java -Djava.awt.headless=true
+-jar runtime/plantuml.jar;
+:PlantUML writes diagram.svg
+beside diagram.puml;
+stop
+@enduml

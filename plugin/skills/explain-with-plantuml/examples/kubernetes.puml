@@ -1,0 +1,9 @@
+@startuml
+title Example: Where does a search request go?
+!include <k8s/Common>
+!include <k8s/OSS/KubernetesSvc>
+!include <k8s/OSS/KubernetesPod>
+KubernetesSvc(endpoint, "Search service", "Port 80")
+KubernetesPod(api, "Search API pod", "Port 8080")
+endpoint --> api : Routes search requests
+@enduml

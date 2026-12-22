@@ -1,0 +1,94 @@
+---
+name: CI
+
+on: [pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Keep shell scripts as LF
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install development tools
+        if: runner.os != 'Windows'
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca  # v5.6.0
+        with:
+          mise_env: dev
+          cache: false
+
+      # macOS runners have no flock. The scratch scripts require util-linux
+      # compatible flags, which the Homebrew flock formula provides.
+      - name: Install flock
+        if: runner.os == 'macOS'
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install flock
+
+      # tests/test_install.sh calls the Antigravity CLI. Hosted runners do
+      # not have agy, so they lint, run the other ShellSpec examples, and
+      # smoke-test install.sh. A runner with agy runs the full suite.
+      - name: ShellSpec, installer, and lint
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mise -E dev exec -- just lint
+          if command -v agy >/dev/null 2>&1; then
+            mise -E dev exec -- just test
+          else
+            mise -E dev exec -- just test \
+              --example '*renders*' \
+              --example '*resolves*' \
+              --example '*verifies*' \
+              --example '*runtime notices*' \
+              --example '*uses mise*' \
+              --example '*scratch*'
+            sh install.sh --help >/dev/null
+            plan=$(sh install.sh --dry-run --host none)
+            printf '%s\n' "$plan"
+            case "$plan" in
+              *'dry-run: stage'*) ;;
+              *)
+                printf '%s\n' 'dry-run did not print the stage plan' >&2
+                exit 1
+                ;;
+            esac
+          fi
+
+      - name: Git Bash installer smoke
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -eu
+          sh -n install.sh
+          for script in scripts/install/*.sh; do
+            sh -n "$script"
+          done
+          sh install.sh --help >/dev/null
+          plan=$(sh install.sh --dry-run --host none)
+          printf '%s\n' "$plan"
+          case "$plan" in
+            *'dry-run: stage'*) ;;
+            *)
+              printf '%s\n' 'dry-run did not print the stage plan' >&2
+              exit 1
+              ;;
+          esac
