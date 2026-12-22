@@ -99,7 +99,7 @@ docs:
 agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
-# Time `just ci` against its recorded wall-time budget. Runs the full CI 11 times, so never call it from ci.
+# Time `just ci` against its recorded wall-time budget. Runs the full CI 6 times, so never call it from ci.
 agent-practice-sprawl-perf *ARGS:
     @agent-practice-sprawl perf --no-update "$@"
 
