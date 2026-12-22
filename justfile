@@ -99,6 +99,10 @@ docs:
 agent-practice-sprawl *ARGS:
     @agent-practice-sprawl check --no-update "$@"
 
+# Time `just ci` against its recorded wall-time budget. Runs the full CI 11 times, so never call it from ci.
+agent-practice-sprawl-perf *ARGS:
+    @agent-practice-sprawl perf --no-update "$@"
+
 # Run all repository checks.
 check: _wait-cpu format-check-config lint lint-config test docs agent-practice-sprawl
 
