@@ -8,11 +8,11 @@ default:
     @just --list --unsorted
 
 # Install this checkout. Arguments go to ./install.sh. Put flags after -- so Just keeps them.
-install *ARGS:
+install *args:
     @sh install.sh "$@"
 
 # Reuse a working PlantUML or install the verified jar for this user.
-setup-plantuml *ARGS:
+setup-plantuml *args:
     @plugin/skills/explain-with-plantuml/scripts/setup-plantuml "$@"
 
 # Wait for host CPU before heavy recipes. Skip when wait-for-cpu is not installed.
@@ -20,7 +20,7 @@ _wait-cpu:
     @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
 
 # Run the shell tests. Pass ShellSpec options or test paths to select cases.
-test *ARGS: _wait-cpu
+test *args: _wait-cpu
     #!/bin/sh
     set -eu
     if [ "${1-}" = --filter ]; then
@@ -96,15 +96,19 @@ docs:
     agent-practice-docs check --strict
 
 # Compare source growth against the recorded baseline.
-agent-practice-sprawl *ARGS:
+sprawl *args:
     @agent-practice-sprawl check --no-update "$@"
 
+# Run read-only Sprawl audit against per-language base standards and integration-point complexity.
+sprawl-audit *args:
+    @agent-practice-sprawl audit "$@"
+
 # Time `just ci` against its recorded wall-time budget. Runs the full CI 6 times, so never call it from ci.
-agent-practice-sprawl-perf *ARGS:
+sprawl-perf *args:
     @agent-practice-sprawl perf --no-update "$@"
 
 # Run all repository checks.
-check: _wait-cpu format-check-config lint lint-config test docs agent-practice-sprawl
+check: _wait-cpu format-check-config lint lint-config test docs sprawl
 
 # Full CI gate.
 ci: _wait-cpu check
