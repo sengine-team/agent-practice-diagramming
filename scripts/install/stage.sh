@@ -14,9 +14,9 @@ stage_plugin() {
 	version=$stage/versions/$hash
 	printf 'hash=%s\nsource=%s\n' "$hash" "$checkout" >"$work/tree/.build-marker"
 	[ ! -L "$version" ] || die "refusing symlink $version"
-	if [ ! -d "$version" ]; then
-		mv "$work/tree" "$version" || die "cannot publish $version"
-	fi
+	# An earlier install may have published this hash. Its files are identical, so keep them.
+	perl -MErrno=EEXIST,ENOTEMPTY -e 'rename $ARGV[0], $ARGV[1] or $! == EEXIST or $! == ENOTEMPTY or die "rename: $!"' \
+		"$work/tree" "$version" || die "cannot publish $version"
 	ln -s "versions/$hash" "$work/current-link"
 	if [ -e "$stage_current" ] && [ ! -L "$stage_current" ]; then
 		die "$stage_current exists and is not a symlink"
@@ -27,7 +27,5 @@ stage_plugin() {
 }
 
 remove_stage() {
-	if [ -e "$stage" ]; then
-		rm -rf "$stage"
-	fi
+	rm -rf "$stage"
 }
