@@ -33,4 +33,8 @@ When run script tests/check-diagram-check.sh repo-clean-pass
 The status should be success
 The stdout should include 'diagram-check: OK'
 End
+It 'batches multi-file renders into one JVM call and falls back on error'
+When run script tests/check-diagram-check.sh batch-and-fallback
+The status should be success
+End
 End

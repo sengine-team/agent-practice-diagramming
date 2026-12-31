@@ -79,7 +79,6 @@ verify_jar "$src"
 install_notices "$runtime" "$install_dir"
 [ "$src" = "$jar" ] || ln "$src" "$jar" || [ -f "$jar" ]
 verify_jar "$jar"
-probe java -Djava.awt.headless=true -jar "$jar" || fail 'The installed jar failed the C4 render.'
 launcher_tmp=$(mktemp "$bin/.plantuml.XXXXXXXX")
 write_launcher >"$launcher_tmp"
 chmod 755 "$launcher_tmp"

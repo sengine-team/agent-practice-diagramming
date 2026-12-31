@@ -10,12 +10,7 @@ svg_labels() {
 	xmllint --xpath '//*[local-name()="text"]/text()' "$1" >"$work/raw-labels" || return $?
 	LC_ALL=C awk '
 		BEGIN { nbsp = sprintf("%c%c", 194, 160) }
-		{
-			line = $0
-			gsub(nbsp, "", line)
-			gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-			if (line != "") words = (words == "" ? line : words " " line)
-		}
+		{ gsub(nbsp, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); if ($0 != "") words = (words == "" ? $0 : words " " $0) }
 		END { print words }
 	' "$work/raw-labels"
 }
@@ -30,6 +25,8 @@ bundle)
 	for source in ./*.puml; do xmllint --noout "${source%.puml}.svg"; done
 	;;
 guides)
+	n=0
+	: >"$work/committed"
 	for doc in README.md docs/usage.md docs/architecture/README.md examples/field-notes/install.md examples/field-notes/manual.md; do
 		sed -n 's/^!\[.\{30,\}\](\([^)]*\.svg\))$/\1/p' "$doc" >"$work/links"
 		case $doc in
@@ -39,17 +36,20 @@ guides)
 		esac
 		[ "$(wc -l <"$work/links")" -eq "$expected" ]
 		while IFS= read -r link; do
-			source=${link%.svg}.puml
-			grep -Fq "[Diagram source]($source)" "$doc"
-			cp "$(dirname "$doc")/$source" "$work/input.puml"
-			"$launcher" -failfast2 -tsvg "$work/input.puml"
-			for svg in "$work/input.svg" "$(dirname "$doc")/$link"; do
-				svg_labels "$svg" >"$work/${svg##*/}.labels"
-				rsvg-convert -o "$work/preview.png" "$svg"
-			done
-			diff "$work/input.svg.labels" "$work/${link##*/}.labels"
+			grep -Fq "[Diagram source](${link%.svg}.puml)" "$doc"
+			n=$((n + 1))
+			cp "$(dirname "$doc")/${link%.svg}.puml" "$work/g$n.puml"
+			printf '%s\n' "$(dirname "$doc")/$link" >>"$work/committed"
 		done <"$work/links"
 	done
+	"$launcher" -failfast2 -tsvg "$work"/g*.puml
+	n=0
+	while IFS= read -r committed; do
+		n=$((n + 1))
+		svg_labels "$work/g$n.svg" >"$work/gen.labels" && rsvg-convert -o "$work/preview.png" "$work/g$n.svg"
+		svg_labels "$committed" >"$work/ship.labels" && rsvg-convert -o "$work/preview.png" "$committed"
+		diff "$work/gen.labels" "$work/ship.labels"
+	done <"$work/committed"
 	;;
 notation)
 	for guide in illustrate-doc/references/diagram-guide.md:4 explain-with-plantuml/references/notation.md:4; do

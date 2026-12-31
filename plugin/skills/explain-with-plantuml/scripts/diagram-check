@@ -2,17 +2,9 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -P "$(dirname "$0")" && pwd -P)
-check_stale=0
-write_svg=0
-no_render=0
-require_comments=1
-max_aspect=4
-min_alt=20
-plantuml_cmd=''
-stdlib_cache=''
-failures=0
-checked=0
-rendered_svg=''
+check_stale=0 write_svg=0 no_render=0 require_comments=1
+max_aspect=4 min_alt=20 failures=0 checked=0 batch_count=0
+plantuml_cmd='' stdlib_cache='' rendered_svg=''
 
 usage() {
 	cat >&2 <<'EOF'
@@ -33,16 +25,11 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-check_explicit_plantuml() {
-	command -v "$plantuml_cmd" >/dev/null 2>&1 && return 0
-	record_err "plantuml command not found: $plantuml_cmd"
-	return 1
-}
-
 resolve_plantuml() {
 	if [ -n "$plantuml_cmd" ]; then
-		check_explicit_plantuml
-		return $?
+		command -v "$plantuml_cmd" >/dev/null 2>&1 && return 0
+		record_err "plantuml command not found: $plantuml_cmd"
+		return 1
 	fi
 	if [ -x "$script_dir/plantuml" ]; then
 		plantuml_cmd=$script_dir/plantuml
@@ -58,20 +45,11 @@ load_stdlib() {
 	resolve_plantuml || return 1
 	stdlib_cache=$work/stdlib.txt
 	"$plantuml_cmd" -stdlib 2>/dev/null |
-		awk '
-			/^[[:space:]]*$/ { next }
-			/^Version / || /^Delivered by / { next }
-			{
-				gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-				print tolower($0)
-			}
-		' >"$stdlib_cache"
+		awk '/^[[:space:]]*$/ || /^Version / || /^Delivered by / { next } { gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print tolower($0) }' >"$stdlib_cache"
 }
 
 check_stdlib_include() {
-	cs_file=$1
-	cs_ln=$2
-	cs_raw=$3
+	cs_file=$1 cs_ln=$2 cs_raw=$3
 	cs_inner=${cs_raw#<}
 	cs_inner=${cs_inner%>}
 	cs_lib=${cs_inner%%/*}
@@ -81,54 +59,34 @@ check_stdlib_include() {
 		record_err "$cs_file:$cs_ln: unknown stdlib library '<$cs_lib>' in $cs_raw"
 		return 1
 	fi
-	return 0
 }
 
 check_local_include() {
-	cl_file=$1
-	cl_ln=$2
-	cl_target=$3
+	cl_file=$1 cl_ln=$2 cl_target=$3
 	case $cl_target in
 	/*) cl_resolved=$cl_target ;;
 	*) cl_resolved=$(dirname "$cl_file")/$cl_target ;;
 	esac
-	if [ -f "$cl_resolved" ] || [ -f "$cl_resolved.puml" ] || [ -f "$cl_resolved.iuml" ]; then
-		return 0
-	fi
+	[ -f "$cl_resolved" ] || [ -f "$cl_resolved.puml" ] || [ -f "$cl_resolved.iuml" ] && return 0
 	record_err "$cl_file:$cl_ln: missing local include: $cl_target"
 	return 1
 }
 
 check_single_include() {
-	csi_file=$1
-	csi_ln=$2
-	csi_dir=$3
-	csi_raw=$4
+	csi_file=$1 csi_ln=$2 csi_dir=$3 csi_raw=$4
 	csi_target=${csi_raw%%!*}
 	csi_target=${csi_target#\"}
 	csi_target=${csi_target%\"}
-	case $csi_dir in
-	!includeurl)
-		record_err "$csi_file:$csi_ln: forbidden remote include: $csi_raw"
-		return 1
-		;;
-	esac
 	csi_target_lc=$(printf '%s' "$csi_target" | tr '[:upper:]' '[:lower:]')
-	case $csi_target_lc in
-	http://* | https://* | ftp://*)
+	case $csi_dir:$csi_target_lc in
+	!includeurl:* | *:http://* | *:https://* | *:ftp://*)
 		record_err "$csi_file:$csi_ln: forbidden remote include: $csi_raw"
 		return 1
 		;;
 	esac
 	case $csi_target in
-	\<*\>)
-		check_stdlib_include "$csi_file" "$csi_ln" "$csi_target"
-		return $?
-		;;
-	*)
-		check_local_include "$csi_file" "$csi_ln" "$csi_target"
-		return $?
-		;;
+	\<*\>) check_stdlib_include "$csi_file" "$csi_ln" "$csi_target" ;;
+	*) check_local_include "$csi_file" "$csi_ln" "$csi_target" ;;
 	esac
 }
 
@@ -138,23 +96,13 @@ check_puml_includes() {
 		BEGIN { blk = 0; q = sprintf("%c", 39) }
 		{
 			line = $0
-			if (blk) {
-				if (index(line, q "/") > 0) blk = 0
-				next
-			}
-			if (match(line, "^[[:space:]]*/" q)) {
-				if (index(line, q "/") == 0) blk = 1
-				next
-			}
+			if (blk) { if (index(line, q "/") > 0) blk = 0; next }
+			if (match(line, "^[[:space:]]*/" q)) { if (index(line, q "/") == 0) blk = 1; next }
 			if (match(line, "^[[:space:]]*" q)) next
-			low = tolower(line)
-			if (low ~ /^[[:space:]]*!include(_many|_once|url)?[[:space:]]+/) {
+			if (tolower(line) ~ /^[[:space:]]*!include(_many|_once|url)?[[:space:]]+/) {
 				sub(/^[[:space:]]+/, "", line)
-				dir = line
-				sub(/[[:space:]].*$/, "", dir)
-				tgt = line
-				sub(/^[^[:space:]]+[[:space:]]+/, "", tgt)
-				sub(/[[:space:]]+$/, "", tgt)
+				dir = line; sub(/[[:space:]].*$/, "", dir)
+				tgt = line; sub(/^[^[:space:]]+[[:space:]]+/, "", tgt); sub(/[[:space:]]+$/, "", tgt)
 				printf "%d\t%s\t%s\n", NR, tolower(dir), tgt
 			}
 		}
@@ -183,30 +131,20 @@ extract_svg_texts() {
 		xmllint --xpath '//*[local-name()="text"]/text()' "$1" 2>/dev/null || true
 		return 0
 	fi
-	awk '
-		{
-			s = $0
-			while (match(s, /<text[^>]*>[^<]*<\/text>/)) {
-				m = substr(s, RSTART, RLENGTH)
-				sub(/^<text[^>]*>/, "", m)
-				sub(/<\/text>$/, "", m)
-				print m
-				s = substr(s, RSTART + RLENGTH)
-			}
+	awk '{
+		s = $0
+		while (match(s, /<text[^>]*>[^<]*<\/text>/)) {
+			m = substr(s, RSTART, RLENGTH); sub(/^<text[^>]*>/, "", m); sub(/<\/text>$/, "", m)
+			print m; s = substr(s, RSTART + RLENGTH)
 		}
-	' "$1"
+	}' "$1"
 }
 
 extract_svg_words() {
 	extract_svg_texts "$1" >"$work/raw-labels"
 	LC_ALL=C awk '
 		BEGIN { nbsp = sprintf("%c%c", 194, 160) }
-		{
-			line = $0
-			gsub(nbsp, "", line)
-			gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-			if (line != "") words = (words == "" ? line : words " " line)
-		}
+		{ gsub(nbsp, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, ""); if ($0 != "") words = (words == "" ? $0 : words " " $0) }
 		END { print words }
 	' "$work/raw-labels"
 }
@@ -226,41 +164,30 @@ check_svg_macros() {
 check_svg_aspect() {
 	csa_svg=$1
 	csa_label=$2
-	csa_dims=$(awk '
-		/<svg/ {
-			line = $0
-			if (match(line, /viewBox="[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+"/)) {
-				vb = substr(line, RSTART + 9, RLENGTH - 10)
-				n = split(vb, a, /[[:space:]]+/)
-				if (n == 4) { print a[3], a[4]; exit }
-			}
-			w = ""; h = ""
-			if (match(line, /width="[0-9.]+/)) {
-				w = substr(line, RSTART + 7, RLENGTH - 7)
-			}
-			if (match(line, /height="[0-9.]+/)) {
-				h = substr(line, RSTART + 8, RLENGTH - 8)
-			}
-			if (w != "" && h != "") { print w, h; exit }
+	csa_dims=$(awk '/<svg/ {
+		line = $0
+		if (match(line, /viewBox="[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+[[:space:]]+[0-9.eE+-]+"/)) {
+			n = split(substr(line, RSTART + 9, RLENGTH - 10), a, /[[:space:]]+/)
+			if (n == 4) { print a[3], a[4]; exit }
 		}
-	' "$csa_svg")
+		w = match(line, /width="[0-9.]+/) ? substr(line, RSTART + 7, RLENGTH - 7) : ""
+		h = match(line, /height="[0-9.]+/) ? substr(line, RSTART + 8, RLENGTH - 8) : ""
+		if (w != "" && h != "") { print w, h; exit }
+	}' "$csa_svg")
 	if [ -z "$csa_dims" ]; then
 		record_err "$csa_label: missing SVG viewBox/dimensions"
 		return 1
 	fi
-	csa_msg=$(printf '%s\n' "$csa_dims" | awk -v max="$max_aspect" '
-		{
-			w = $1 + 0; h = $2 + 0
-			if (w <= 0 || h <= 0) { printf "non-positive SVG dimensions %sx%s", $1, $2; exit }
-			r = (w >= h) ? (w / h) : (h / w)
-			if (r > max + 0) printf "extreme aspect ratio %sx%s (%.2f:1 > %s:1)", $1, $2, r, max
-		}
-	')
-	if [ -n "$csa_msg" ]; then
+	csa_msg=$(printf '%s\n' "$csa_dims" | awk -v max="$max_aspect" '{
+		w = $1 + 0; h = $2 + 0
+		if (w <= 0 || h <= 0) { printf "non-positive SVG dimensions %sx%s", $1, $2; exit }
+		r = (w >= h) ? (w / h) : (h / w)
+		if (r > max + 0) printf "extreme aspect ratio %sx%s (%.2f:1 > %s:1)", $1, $2, r, max
+	}')
+	[ -z "$csa_msg" ] || {
 		record_err "$csa_label: $csa_msg"
 		return 1
-	fi
-	return 0
+	}
 }
 
 inspect_svg() {
@@ -332,9 +259,7 @@ renderer_versions() {
 }
 
 check_stale_bytes_by_versions() {
-	sb_file=$1
-	sb_fresh=$2
-	sb_committed=$3
+	sb_file=$1 sb_fresh=$2 sb_committed=$3
 	sb_ver_file=$(dirname "$sb_committed")/render-versions.txt
 	[ -f "$sb_ver_file" ] || return 0
 	sb_have=$(renderer_versions)
@@ -346,12 +271,10 @@ check_stale_bytes_by_versions() {
 		record_err "$sb_file: stale: $sb_committed bytes differ from fresh render"
 		return 1
 	fi
-	return 0
 }
 
 check_stale_svg() {
-	st_file=$1
-	st_fresh=$2
+	st_file=$1 st_fresh=$2
 	st_committed=${st_file%.puml}.svg
 	if [ ! -f "$st_committed" ]; then
 		record_err "$st_file: stale: missing SVG $st_committed"
@@ -373,20 +296,77 @@ check_stale_svg() {
 	if [ -z "$st_c_pi" ]; then
 		check_stale_bytes_by_versions "$st_file" "$st_fresh" "$st_committed" || return 1
 	fi
-	return 0
 }
 
 write_verified_svg() {
-	wv_file=$1
-	wv_fresh=$2
+	wv_file=$1 wv_fresh=$2
 	wv_dest=${wv_file%.puml}.svg
 	wv_dir=$(dirname "$wv_dest")
 	wv_tmp=$(mktemp "$wv_dir/.diagram-check.XXXXXXXX")
 	cp "$wv_fresh" "$wv_tmp"
 	mv "$wv_tmp" "$wv_dest"
-	if [ -f "$wv_dir/render-versions.txt" ]; then
-		renderer_versions >"$wv_dir/render-versions.txt"
+	[ ! -f "$wv_dir/render-versions.txt" ] || renderer_versions >"$wv_dir/render-versions.txt"
+}
+
+finish_puml() {
+	fp_file=$1 fp_svg=$2 fp_before=$failures
+	inspect_svg "$fp_svg" "$fp_file"
+	if [ "$write_svg" -eq 1 ] && [ "$failures" -eq "$fp_before" ]; then
+		write_verified_svg "$fp_file" "$fp_svg"
 	fi
+	if [ "$check_stale" -eq 1 ]; then
+		check_stale_svg "$fp_file" "$fp_svg" || true
+	fi
+}
+
+render_single() {
+	render_puml "$1" || return 0
+	finish_puml "$1" "$rendered_svg"
+}
+
+flush_puml_batch() {
+	[ "$batch_count" -gt 0 ] || return 0
+	fb_count=$batch_count
+	batch_count=0
+	mv "$work/batch.list" "$work/batch.run"
+	: >"$work/batch.stems"
+	if [ "$fb_count" -eq 1 ]; then
+		IFS= read -r fb_file <"$work/batch.run"
+		render_single "$fb_file"
+		return 0
+	fi
+	resolve_plantuml || return 0
+	rm -rf "$work/batch"
+	mkdir -p "$work/batch"
+	set --
+	while IFS= read -r fb_file; do
+		fb_dir=$(CDPATH='' cd -P "$(dirname "$fb_file")" && pwd -P)
+		set -- "$@" "$fb_dir/$(basename "$fb_file")"
+	done <"$work/batch.run"
+	if "$plantuml_cmd" -tsvg -o "$work/batch" "$@" >"$work/render.log" 2>&1; then
+		while IFS= read -r fb_file; do
+			fb_stem=$(basename "$fb_file" .puml)
+			fb_svg=$work/batch/${fb_stem%.iuml}.svg
+			if [ -f "$fb_svg" ]; then
+				finish_puml "$fb_file" "$fb_svg"
+			else
+				render_single "$fb_file"
+			fi
+		done <"$work/batch.run"
+	else
+		while IFS= read -r fb_file; do render_single "$fb_file"; done <"$work/batch.run"
+	fi
+}
+
+queue_puml() {
+	qp_stem=$(basename "$1" .puml)
+	qp_stem=${qp_stem%.iuml}
+	if [ "$batch_count" -gt 0 ] && grep -Fxq "$qp_stem" "$work/batch.stems"; then
+		flush_puml_batch
+	fi
+	printf '%s\n' "$1" >>"$work/batch.list"
+	printf '%s\n' "$qp_stem" >>"$work/batch.stems"
+	batch_count=$((batch_count + 1))
 }
 
 check_puml() {
@@ -398,15 +378,7 @@ check_puml() {
 	check_puml_comments "$cp_file" || true
 	[ "$no_render" -eq 0 ] || return 0
 	[ "$cp_inc_ok" -eq 1 ] || return 0
-	render_puml "$cp_file" || return 0
-	cp_before_err=$failures
-	inspect_svg "$rendered_svg" "$cp_file"
-	if [ "$write_svg" -eq 1 ] && [ "$failures" -eq "$cp_before_err" ]; then
-		write_verified_svg "$cp_file" "$rendered_svg"
-	fi
-	if [ "$check_stale" -eq 1 ]; then
-		check_stale_svg "$cp_file" "$rendered_svg" || true
-	fi
+	queue_puml "$cp_file"
 }
 
 is_relative_link() {
@@ -418,10 +390,7 @@ is_relative_link() {
 }
 
 check_alt_text() {
-	cat_md=$1
-	cat_ln=$2
-	cat_alt=$3
-	cat_tgt=$4
+	cat_md=$1 cat_ln=$2 cat_alt=$3 cat_tgt=$4
 	cat_trimmed=$(printf '%s' "$cat_alt" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 	if [ -z "$cat_trimmed" ]; then
 		record_err "$cat_md:$cat_ln: missing alt-text for $cat_tgt"
@@ -438,14 +407,10 @@ check_alt_text() {
 		record_err "$cat_md:$cat_ln: alt-text too short (${#cat_trimmed} < $min_alt chars) for $cat_tgt"
 		return 1
 	fi
-	return 0
 }
 
 check_md_img() {
-	cmi_md=$1
-	cmi_ln=$2
-	cmi_raw=$3
-	cmi_alt=$4
+	cmi_md=$1 cmi_ln=$2 cmi_raw=$3 cmi_alt=$4
 	cmi_clean=${cmi_raw%%#*}
 	cmi_clean=${cmi_clean%%\?*}
 	check_alt_text "$cmi_md" "$cmi_ln" "$cmi_alt" "$cmi_raw" || true
@@ -468,9 +433,7 @@ check_md_img() {
 }
 
 check_md_puml() {
-	cmp_md=$1
-	cmp_ln=$2
-	cmp_raw=$3
+	cmp_md=$1 cmp_ln=$2 cmp_raw=$3
 	cmp_clean=${cmp_raw%%#*}
 	cmp_clean=${cmp_clean%%\?*}
 	if ! is_relative_link "$cmp_clean"; then
@@ -478,12 +441,11 @@ check_md_puml() {
 		return 0
 	fi
 	cmp_resolved=$(dirname "$cmp_md")/$cmp_clean
-	if [ ! -f "$cmp_resolved" ]; then
-		record_err "$cmp_md:$cmp_ln: missing diagram source: $cmp_raw"
-	fi
+	[ -f "$cmp_resolved" ] || record_err "$cmp_md:$cmp_ln: missing diagram source: $cmp_raw"
 }
 
 check_markdown() {
+	[ "$write_svg" -eq 0 ] || flush_puml_batch
 	cm_md=$1
 	checked=$((checked + 1))
 	awk '
@@ -492,18 +454,14 @@ check_markdown() {
 		{
 			s = $0
 			while (match(s, /!\[[^]]*\]\([^)]+\)/)) {
-				m = substr(s, RSTART, RLENGTH)
-				alt = m; sub(/^!\[/, "", alt); sub(/\]\(.*/, "", alt)
-				tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt)
-				clean = tgt; sub(/[#?].*$/, "", clean)
+				m = substr(s, RSTART, RLENGTH); alt = m; sub(/^!\[/, "", alt); sub(/\]\(.*/, "", alt)
+				tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt); clean = tgt; sub(/[#?].*$/, "", clean)
 				if (tolower(clean) ~ /\.svg$/) printf "IMG\t%d\t%s\t%s\n", NR, tgt, alt
 				s = substr(s, RSTART + RLENGTH)
 			}
-			s = $0
-			gsub(/!\[[^]]*\]\([^)]+\)/, "", s)
+			s = $0; gsub(/!\[[^]]*\]\([^)]+\)/, "", s)
 			while (match(s, /\[[^]]*\]\([^)]+\)/)) {
-				m = substr(s, RSTART, RLENGTH)
-				tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt)
+				m = substr(s, RSTART, RLENGTH); tgt = m; sub(/^.*\]\(/, "", tgt); sub(/\)$/, "", tgt)
 				clean = tgt; sub(/[#?].*$/, "", clean)
 				if (tolower(clean) ~ /\.puml$/) printf "PUML\t%d\t%s\n", NR, tgt
 				s = substr(s, RSTART + RLENGTH)
@@ -613,6 +571,7 @@ fi
 for target in "$@"; do
 	check_target "$target"
 done
+flush_puml_batch
 
 if [ "$failures" -gt 0 ]; then
 	exit 1

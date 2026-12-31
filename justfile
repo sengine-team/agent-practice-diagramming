@@ -29,7 +29,7 @@ test *args: _wait-cpu
         shift 2
         set -- --example "*$pattern*" "$@"
     fi
-    exec scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --shell "${TEST_SHELL:-sh}" "$@"
+    exec scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --jobs "${SHELLSPEC_JOBS:-4}" --shell "${TEST_SHELL:-sh}" "$@"
 
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:

@@ -106,5 +106,16 @@ stale-and-clean)
 repo-clean-pass)
 	"$checker" --check-stale "$root/examples/field-notes" "$root/docs/diagrams" "$root/docs/architecture/README.md"
 	;;
+batch-and-fallback)
+	mkdir -p "$work/b"
+	make_valid_puml "$work/b/one.puml"
+	make_valid_puml "$work/b/two.puml"
+	printf '#!/bin/sh\necho call >>"%s/calls"\nexec "%s/plugin/skills/explain-with-plantuml/scripts/plantuml" "$@"\n' "$work" "$root" >"$work/count-puml"
+	chmod +x "$work/count-puml"
+	"$checker" --plantuml "$work/count-puml" "$work/b" >/dev/null
+	[ "$(wc -l <"$work/calls")" -eq 1 ]
+	printf "@startuml\n' Source: broken batch member.\nA -> B\n!!!invalid syntax\n@enduml\n" >"$work/b/bad.puml"
+	expect_fail_with 'bad.puml: Error line 4' "$checker" "$work/b"
+	;;
 *) exit 2 ;;
 esac
