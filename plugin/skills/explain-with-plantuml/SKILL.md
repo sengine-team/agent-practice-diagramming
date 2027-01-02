@@ -1,6 +1,6 @@
 ---
 name: explain-with-plantuml
-description: Use when someone wants a PlantUML explanation, decision preview, failure trace, or standalone diagram, or when a planner or Agent Practice Architecture asks for a picture that answers a specific question.
+description: Use when someone wants a PlantUML explanation, decision preview, failure trace, or standalone diagram, or when a planner or Agent Practice Architecture asks for a picture that answers a specific question. Not for scanning a whole repo for candidates (use scan-diagrams) or embedding into a specific doc passage (use illustrate-doc).
 ---
 
 # Explain with PlantUML

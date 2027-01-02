@@ -1,6 +1,6 @@
 ---
 name: scan-diagrams
-description: Use when asked to scan a repository for diagram opportunities and recommend passages to illustrate.
+description: Use when asked to scan a repository for diagram opportunities and recommend passages to illustrate. Read-only recommendations only; do not render or edit documents (use illustrate-doc or explain-with-plantuml instead).
 ---
 
 # Find passages that need a diagram

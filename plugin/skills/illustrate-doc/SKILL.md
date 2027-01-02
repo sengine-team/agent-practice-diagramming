@@ -1,6 +1,6 @@
 ---
 name: illustrate-doc
-description: Use when a reader needs a diagram beside a particular document passage. Give the document and the reader's question to get a source-checked illustration and a text alternative.
+description: Use when a reader needs a diagram beside a particular document passage. Give the document and the reader's question to get a source-checked illustration and a text alternative. Not for standalone ad-hoc diagrams (use explain-with-plantuml) or repo-wide opportunity scans (use scan-diagrams).
 ---
 
 # Illustrate a passage
