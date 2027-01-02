@@ -31,6 +31,17 @@ test *args: _wait-cpu
     fi
     exec scripts/with-build-scratch "${SHELLSPEC:-shellspec}" --jobs "${SHELLSPEC_JOBS:-4}" --shell "${TEST_SHELL:-sh}" "$@"
 
+# Audit tests for structural smells and speed hazards.
+test-audit *args:
+    #!/bin/sh
+    set -eu
+    command -v audit-tests >/dev/null 2>&1 || {
+        printf '%s\n' 'audit-tests not found on PATH; install agent-practice-builds' >&2
+        exit 1
+    }
+    if [ "$#" -eq 0 ]; then set -- tests; fi
+    exec audit-tests "$@"
+
 # Check POSIX shell syntax, formatting and static diagnostics.
 lint:
     shfmt -ln posix -d install.sh scripts/clean-build-scratch scripts/copy-build-scratch-env scripts/with-build-scratch scripts/install/*.sh plugin/skills/explain-with-plantuml/scripts/* tests/*.sh
